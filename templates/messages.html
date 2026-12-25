@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Messages - VVP Lost & Found{% endblock %}
+
+{% block content %}
+<style>
+    .messages-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+    }
+    .chat-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .chat-item {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-decoration: none;
+        color: #333;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .chat-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        border-color: #2a6db5;
+    }
+    .chat-info h3 {
+        margin: 0;
+        font-size: 16px;
+        color: #2a6db5;
+    }
+    .chat-info p {
+        margin: 5px 0 0;
+        font-size: 13px;
+        color: #666;
+    }
+    .chat-meta {
+        text-align: right;
+    }
+    .badge-item-type {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .type-lost { background: #fee2e2; color: #b91c1c; }
+    .type-found { background: #dcfce7; color: #15803d; }
+</style>
+
+<div class="messages-container">
+    <h2 style="margin-bottom: 25px;">My Conversations</h2>
+
+    {% if chats %}
+        <div class="chat-list">
+            {% for chat in chats %}
+                <a href="{{ url_for('chat', item_type=chat.item_type, item_id=chat.item_id, receiver_id=chat.user_id) }}" class="chat-item">
+                    <div class="chat-info">
+                        <h3>Chat with {{ chat.user_name }}</h3>
+                        <p>Regarding: <strong>{{ chat.item_title }}</strong></p>
+                    </div>
+                    <div class="chat-meta">
+                        <span class="badge-item-type type-{{ chat.item_type }}">{{ chat.item_type }}</span>
+                        <div style="font-size: 12px; margin-top: 5px; color: #999;">Enter Chat →</div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 50px; background: #fff; border-radius: 8px; border: 1px dashed #ccc;">
+            <p style="color: #666;">No active conversations yet.</p>
+            <p style="font-size: 13px; margin-top: 10px;">Message someone regarding their lost or found item to start a chat!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

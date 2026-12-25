@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – VVP Lost &amp; Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      position: relative;
+      background-color: #b8c6d4;
+      background-image: url("{{ url_for('static', filename='images/campus_bg.jpg') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(226, 234, 243, 0.22) 0%, rgba(45, 58, 72, 0.24) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      border-radius: 20px;
+      background: linear-gradient(
+        165deg,
+        rgba(18, 30, 48, 0.80) 0%,
+        rgba(15, 23, 42, 0.78) 55%,
+        rgba(12, 19, 34, 0.84) 100%
+      );
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      padding-bottom: 8px;
+    }
+    .card-header {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 26px 28px 14px;
+      text-align: center;
+    }
+    .card-header img {
+      max-width: 210px; height: auto; max-height: 64px; object-fit: contain;
+      border-radius: 8px; background: rgba(255,255,255,0.9); padding: 4px 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+    }
+    .sanskrit-motto {
+      font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+      font-size: 14px; font-weight: 600; color: #fff;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.28);
+    }
+    .card-header .title { display: none; }
+    .card-header .sub   { font-size: 12.5px; color: rgba(255,255,255,0.92); letter-spacing: 0.4px; }
+    .auth-label {
+      padding: 4px 28px 14px; font-size: 14px; font-weight: 600; color: #fff;
+      text-align: center; letter-spacing: 1.4px; text-transform: uppercase;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.22);
+    }
+    .form-body { padding: 0 26px 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { font-size: 13px; color: #f1f5f9; font-weight: 500; margin-bottom: 5px; display: block; }
+    .form-control {
+      width: 100%; padding: 10px 13px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(255,255,255,0.75); border-radius: 8px;
+      font-size: 14px; font-family: 'Poppins', sans-serif; color: #0f172a;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.28); background: #fff; }
+    .form-control::placeholder { color: #64748b; }
+    select.form-control { background: rgba(255,255,255,0.97); }
+    .reg-section {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 16px; border-radius: 12px; margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .reg-section h3 {
+      font-size: 13px; text-transform: uppercase; letter-spacing: 0.9px;
+      color: #93c5fd; margin-bottom: 12px; padding-bottom: 4px;
+      border-bottom: 2px solid rgba(147, 197, 253, 0.55); display: inline-block;
+    }
+    .btn-register {
+      width: 100%; height: 46px; padding: 0 14px;
+      background: #2563eb; color: #fff; border: none;
+      border-radius: 8px; font-size: 14.5px; letter-spacing: 0.8px; text-transform: uppercase;
+      font-family: 'Poppins', sans-serif; font-weight: 600;
+      cursor: pointer; margin-top: 6px;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.38);
+      transition: background 0.2s, transform 0.12s;
+      position: relative; overflow: hidden;
+    }
+    .btn-register:hover { background: #1d4ed8; }
+    .btn-register.is-loading { pointer-events: none; opacity: 0.92; }
+    .btn-register.is-loading::after {
+      content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 45%;
+      background: rgba(255,255,255,0.85); animation: btnProgress 1s ease-in-out infinite;
+    }
+    @keyframes btnProgress { 0% { left: -45%; } 100% { left: 100%; } }
+    .error-box {
+      background: rgba(253, 236, 234, 0.96); border-left: 4px solid #dc2626;
+      color: #991b1b; font-size: 13px; padding: 9px 12px;
+      border-radius: 6px; margin-bottom: 14px;
+    }
+    .login-link {
+      text-align: center; padding: 6px 28px 14px;
+      font-size: 13px; color: #f8fafc;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.28);
+    }
+    .login-link a { color: #fff; font-weight: 600; text-decoration: underline; }
+    @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <img src="{{ url_for('static', filename='images/vvp_logo_new.jpg') }}" alt="VVP Logo">
+    <p class="sanskrit-motto">"राष्ट्राय स्वाहा, इदं न ममः"</p>
+    <div>
+      <div class="title">V. V. P. – CENA</div>
+      <div class="sub">Lost &amp; Found Portal</div>
+    </div>
+  </div>
+  <div class="auth-label">New Student Registration</div>
+  <div class="form-body">
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+    <form method="POST" onsubmit="var b=this.querySelector('.btn-register'); b.classList.add('is-loading'); b.textContent='Creating Account…';">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="reg-section">
+        <h3>Personal Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input type="text" name="first_name" class="form-control" placeholder="First name" value="{{ request.form.get('first_name','') }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input type="text" name="last_name" class="form-control" placeholder="Last name" value="{{ request.form.get('last_name','') }}" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date of Birth *</label>
+            <input type="date" name="dob" class="form-control" value="{{ request.form.get('dob','') }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender *</label>
+            <select name="gender" class="form-control" required>
+              <option value="">Select</option>
+              <option value="Male" {% if request.form.get('gender')=='Male' %}selected{% endif %}>Male</option>
+              <option value="Female" {% if request.form.get('gender')=='Female' %}selected{% endif %}>Female</option>
+              <option value="Other" {% if request.form.get('gender')=='Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mobile Number *</label>
+          <input type="tel" name="mobile_no" class="form-control" placeholder="e.g. 9876543210" value="{{ request.form.get('mobile_no','') }}" required>
+        </div>
+      </div>
+
+      <div class="reg-section">
+        <h3>Academic Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Roll Number *</label>
+            <input type="text" name="roll_number" class="form-control" placeholder="e.g. 21CE001" value="{{ request.form.get('roll_number','') }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Enrollment No. *</label>
+            <input type="text" name="enrollment_no" class="form-control" placeholder="e.g. 2024-CE-001" value="{{ request.form.get('enrollment_no','') }}" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Current Year *</label>
+            <select name="year" class="form-control" required>
+              <option value="">Select</option>
+              <option value="1st" {% if request.form.get('year')=='1st' %}selected{% endif %}>1st Year</option>
+              <option value="2nd" {% if request.form.get('year')=='2nd' %}selected{% endif %}>2nd Year</option>
+              <option value="3rd" {% if request.form.get('year')=='3rd' %}selected{% endif %}>3rd Year</option>
+              <option value="4th" {% if request.form.get('year')=='4th' %}selected{% endif %}>4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Sem *</label>
+            <select name="current_sem" class="form-control" required>
+              <option value="">Select</option>
+              {% for i in range(1, 9) %}
+              <option value="{{ i }}" {% if request.form.get('current_sem')==i|string %}selected{% endif %}>Sem {{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department *</label>
+          <select name="department" class="form-control" required>
+            <option value="">Select</option>
+            <option value="MECH" {% if request.form.get('department')=='MECH' %}selected{% endif %}>Mechanical (MECH)</option>
+            <option value="EC" {% if request.form.get('department')=='EC' %}selected{% endif %}>Electronic & Communication (EC)</option>
+            <option value="CL" {% if request.form.get('department')=='CL' %}selected{% endif %}>Civil (CL)</option>
+            <option value="CE" {% if request.form.get('department')=='CE' %}selected{% endif %}>Computer (CE)</option>
+            <option value="IT" {% if request.form.get('department')=='IT' %}selected{% endif %}>Information Technology (IT)</option>
+            <option value="EE" {% if request.form.get('department')=='EE' %}selected{% endif %}>Electrical (EE / ELEC)</option>
+            <option value="BT" {% if request.form.get('department')=='BT' %}selected{% endif %}>Biotechnology (BT)</option>
+            <option value="CH" {% if request.form.get('department')=='CH' %}selected{% endif %}>Chemical (CH / CHEM)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Course Type *</label>
+          <select name="course_type" id="course_type" class="form-control" required>
+            <option value="">Select</option>
+            <option value="BE" {% if request.form.get('course_type')=='BE' %}selected{% endif %}>Degree (BE) - 4 Years</option>
+            <option value="DE" {% if request.form.get('course_type')=='DE' %}selected{% endif %}>Diploma (DE) - 3 Years</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Academic Year (From) *</label>
+            <input type="number" name="academic_year_start" id="year_start" class="form-control" placeholder="e.g. 2021" value="{{ request.form.get('academic_year_start','') }}" min="2000" max="2100" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Academic Year (To)</label>
+            <input type="number" name="academic_year_end" id="year_end" class="form-control" placeholder="Auto-calculated" value="{{ request.form.get('academic_year_end','') }}" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">College Email *</label>
+        <input type="email" name="email" class="form-control" placeholder="name@vvpedulink.ac.in" value="{{ request.form.get('email','') }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password * (minimum 6 characters)</label>
+        <input type="password" name="password" class="form-control" placeholder="Create a password" minlength="6" required>
+      </div>
+      <button type="submit" class="btn-register">Register Account</button>
+    </form>
+
+    <script>
+      const courseSelect = document.getElementById('course_type');
+      const yearStartInput = document.getElementById('year_start');
+      const yearEndInput = document.getElementById('year_end');
+      const deptSelect = document.querySelector('select[name="department"]');
+      const yearSelect = document.querySelector('select[name="year"]');
+      const semSelect = document.querySelector('select[name="current_sem"]');
+
+      const diplomaDepts = [
+        { val: 'MECH', text: 'Mechanical (MECH)' },
+        { val: 'CH', text: 'Chemical (CH / CHEM)' },
+        { val: 'EE', text: 'Electrical (EE / ELEC)' },
+        { val: 'IT', text: 'Information Technology (IT)' },
+        { val: 'CE', text: 'Computer (CE)' },
+        { val: 'CL', text: 'Civil (CL)' }
+      ];
+
+      const degreeDepts = [
+        { val: 'MECH', text: 'Mechanical (MECH)' },
+        { val: 'EC', text: 'Electronic & Communication (EC)' },
+        { val: 'CL', text: 'Civil (CL)' },
+        { val: 'CE', text: 'Computer (CE)' },
+        { val: 'IT', text: 'Information Technology (IT)' },
+        { val: 'EE', text: 'Electrical (EE / ELEC)' },
+        { val: 'BT', text: 'Biotechnology (BT)' },
+        { val: 'CH', text: 'Chemical (CH / CHEM)' }
+      ];
+
+      function updateFields() {
+        const course = courseSelect.value;
+        const startYear = parseInt(yearStartInput.value);
+
+        // Update Depts
+        const depts = course === 'DE' ? diplomaDepts : degreeDepts;
+        const currentDept = deptSelect.value;
+        deptSelect.innerHTML = '<option value="">Select</option>';
+        depts.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.val;
+          opt.textContent = d.text;
+          if (d.val === currentDept) opt.selected = true;
+          deptSelect.appendChild(opt);
+        });
+
+        // Update Years
+        const maxYear = course === 'DE' ? 3 : 4;
+        const currentYearValue = yearSelect.value;
+        yearSelect.innerHTML = '<option value="">Select</option>';
+        for (let i = 1; i <= maxYear; i++) {
+          const opt = document.createElement('option');
+          opt.value = i === 1 ? '1st' : i === 2 ? '2nd' : i === 3 ? '3rd' : '4th';
+          opt.textContent = opt.value + ' Year';
+          if (opt.value === currentYearValue) opt.selected = true;
+          yearSelect.appendChild(opt);
+        }
+
+        // Update Sems
+        const maxSem = course === 'DE' ? 6 : 8;
+        const currentSemValue = semSelect.value;
+        semSelect.innerHTML = '<option value="">Select</option>';
+        for (let i = 1; i <= maxSem; i++) {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = 'Sem ' + i;
+          if (i.toString() === currentSemValue) opt.selected = true;
+          semSelect.appendChild(opt);
+        }
+
+        // Update Start Year Min and Calculation
+        if (course === 'DE') {
+          yearStartInput.min = "2025";
+          if (startYear < 2025) yearStartInput.value = 2025;
+        } else {
+          yearStartInput.min = "2020";
+        }
+
+        if (startYear && course) {
+          yearEndInput.value = startYear + (course === 'BE' ? 4 : 3);
+        } else {
+          yearEndInput.value = '';
+        }
+      }
+
+      courseSelect.addEventListener('change', updateFields);
+      yearStartInput.addEventListener('input', updateFields);
+      
+      // Initialize on load
+      window.addEventListener('DOMContentLoaded', updateFields);
+    </script>
+  </div>
+  <div class="login-link">
+    Already registered? <a href="{{ url_for('login') }}">Login here</a>
+  </div>
+  <div style="height:18px"></div>
+</div>
+</body>
+</html>

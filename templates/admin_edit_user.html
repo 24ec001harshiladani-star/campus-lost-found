@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Edit User - Admin{% endblock %}
+
+{% block content %}
+<style>
+.edit-container {
+    max-width: 600px;
+    margin: 30px auto;
+    font-family: 'Roboto', sans-serif;
+}
+.edit-card {
+    background: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.edit-header {
+    background: #3979b5;
+    color: white;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 500;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+}
+.edit-body {
+    padding: 20px;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #444;
+}
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+.btn-submit {
+    background: #3979b5;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.btn-submit:hover {
+    background: #2a5a8a;
+}
+.btn-cancel {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: bold;
+    margin-left: 10px;
+}
+.btn-cancel:hover {
+    background: #c0392b;
+}
+</style>
+
+<div class="edit-container">
+    <div class="edit-card">
+        <div class="edit-header">Edit Student Profile: {{ user.roll_number }}</div>
+        <div class="edit-body">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label>Roll Number (User ID)</label>
+                    <input type="text" name="roll_number" value="{{ user.roll_number }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ user.email }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone No.</label>
+                    <input type="text" name="phone_no" value="{{ user.phone_no or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>New Password (Optional)</label>
+                    <input type="password" name="password" placeholder="Leave blank to keep current password">
+                </div>
+                <div class="form-group">
+                    <label>Profile Picture (Optional, JPG / JPEG, max 2 MB)</label>
+                    <input type="file" name="profile_pic" accept=".jpg,.jpeg,image/jpeg" data-crop="profile" data-max-mb="2">
+                    <div class="crop-preview-slot"></div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

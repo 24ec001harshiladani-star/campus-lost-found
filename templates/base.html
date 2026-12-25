@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="csrf-token" content="{{ csrf_token() }}"/>
+  <title>{% block title %}VVP Lost & Found{% endblock %}</title>
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('vvp-theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    .nav-center {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 22px;
+        margin-right: auto;
+    }
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .nav-icon-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .nav-svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    /* Report dropdown */
+    .report-menu-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .report-trigger {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-family: 'Roboto', sans-serif;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .report-chevron {
+        width: 14px;
+        height: 14px;
+        transition: transform 0.18s ease;
+    }
+    .report-menu-wrapper.open .report-chevron {
+        transform: rotate(180deg);
+    }
+    .report-dropdown {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: calc(100% + 8px);
+        min-width: 185px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+        padding: 6px;
+        z-index: 1000;
+    }
+    .report-dropdown.show {
+        display: block;
+    }
+    .report-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 7px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #1e293b;
+        text-decoration: none;
+        transition: background 0.15s, color 0.15s;
+    }
+    .report-dropdown-item:hover {
+        background: #eef4fb;
+        color: #1a3f7a;
+        text-decoration: none;
+    }
+    .report-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .report-dot.lost  { background: #dc2626; }
+    .report-dot.found { background: #2563eb; }
+    /* Theme toggle */
+    .theme-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #d7e2ee;
+        background: #f5f8fc;
+        color: #1a3f7a;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .theme-toggle-btn:hover {
+        background: #e6effa;
+        border-color: #b7cce6;
+    }
+    .theme-toggle-btn .icon-sun { display: none; }
+    .theme-toggle-btn .icon-moon { display: block; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+    /* Profile dropdown */
+    .user-menu-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin-left: 6px;
+    }
+    .user-menu-trigger {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #1a3f7a;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 3px 6px 3px 3px;
+        border-radius: 999px;
+        transition: background 0.15s;
+    }
+    .user-menu-trigger:hover {
+        background: #eef4fb;
+    }
+    .nav-profile-pic {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #5aa1e3;
+    }
+    .user-dropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        width: 245px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+        z-index: 1000;
+        overflow: hidden;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+    }
+    .user-dropdown.show {
+        display: block;
+    }
+    .dropdown-header {
+        background: #3979b5;
+        color: white;
+        padding: 20px 12px;
+    }
+    .dropdown-header img {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        border: 3px solid #6ab0f3;
+        object-fit: cover;
+        margin-bottom: 10px;
+    }
+    .dropdown-dept {
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+    .dropdown-since {
+        font-size: 12px;
+        color: #d0e4f5;
+    }
+    .dropdown-body {
+        padding: 14px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+    }
+    .dropdown-footer {
+        display: flex;
+        border-top: 1px solid #eee;
+        background: #f9f9f9;
+    }
+    .btn-dropdown {
+        flex: 1;
+        padding: 12px 10px;
+        text-decoration: none;
+        color: #555;
+        font-size: 13px;
+        font-weight: 500;
+        border-right: 1px solid #eee;
+        transition: background 0.15s, color 0.15s;
+    }
+    .btn-dropdown:last-child {
+        border-right: none;
+    }
+    .btn-dropdown:hover {
+        background: #eef4fb;
+        color: #1a3f7a;
+        text-decoration: none;
+    }
+    @media (max-width: 920px) {
+        .nav-title { display: none; }
+        .nav-center { margin-left: 10px; }
+        .nav-link { padding: 6px 9px; font-size: 13px; }
+        .nav-label-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+{% if session.get('user_id') %}
+<!-- ── Navigation Bar ──────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-left">
+    <a href="{{ url_for('dashboard') }}" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+      <img src="{{ url_for('static', filename='images/vvp_logo_new.jpg') }}"
+           alt="VVP Logo" class="nav-logo">
+      <span class="nav-title">V.V.P. – Lost &amp; Found</span>
+    </a>
+  </div>
+
+  <div class="nav-center">
+    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('search') }}"    class="nav-link {% if request.endpoint=='search'    %}active{% endif %}">Search</a>
+
+    <div class="report-menu-wrapper" id="reportMenuWrapper">
+      <button type="button"
+              class="nav-link report-trigger {% if request.endpoint in ('report_lost','report_found') %}active{% endif %}"
+              onclick="toggleReportMenu(event)">
+        <span>Report</span>
+        <svg class="nav-svg report-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div id="reportDropdown" class="report-dropdown">
+        <a href="{{ url_for('report_lost') }}" class="report-dropdown-item">
+          <span class="report-dot lost"></span>
+          <span>Report Lost</span>
+        </a>
+        <a href="{{ url_for('report_found') }}" class="report-dropdown-item">
+          <span class="report-dot found"></span>
+          <span>Report Found</span>
+        </a>
+      </div>
+    </div>
+
+    <a href="{{ url_for('my_items') }}" class="nav-link {% if request.endpoint=='my_items' %}active{% endif %}">My Items</a>
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}">Admin</a>
+    {% endif %}
+  </div>
+
+  <div class="nav-right">
+    <a href="{{ url_for('message_list') }}" class="nav-link nav-icon-link {% if request.endpoint=='message_list' %}active{% endif %}" title="Messages">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span class="nav-label-text">Messages</span>
+    </a>
+
+    <a href="{{ url_for('notifications') }}" class="nav-link nav-icon-link notif-link {% if request.endpoint=='notifications' %}active{% endif %}" title="Alerts">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="nav-label-text">Alerts</span>
+      {% if notif_count and notif_count > 0 %}
+        <span class="badge">{{ notif_count }}</span>
+      {% endif %}
+    </a>
+
+    <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+      <svg class="nav-svg icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="nav-svg icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+
+    <div class="user-menu-wrapper">
+      <div class="user-menu-trigger" onclick="toggleUserMenu(event)" title="{{ session.get('name') or session.get('roll_number') }}">
+         {% if current_user and has_profile_pic(current_user.profile_pic) %}
+         <img src="{{ url_for('static', filename='uploads/profile_pics/' ~ current_user.profile_pic) }}" alt="Profile" class="nav-profile-pic">
+         {% else %}
+         <span class="avatar-initials avatar-initials-nav" style="background:{{ avatar_gradient(session.get('name') or session.get('roll_number')) }};" aria-label="{{ session.get('name', 'User') }}">{{ user_initials(session.get('name'), session.get('roll_number')) }}</span>
+         {% endif %}
+      </div>
+      <div id="userDropdown" class="user-dropdown">
+        <div class="dropdown-header">
+           {% if current_user and has_profile_pic(current_user.profile_pic) %}
+           <img src="{{ url_for('static', filename='uploads/profile_pics/' ~ current_user.profile_pic) }}" alt="Profile" data-lightbox="Profile Photo">
+           {% else %}
+           <span class="avatar-initials avatar-initials-dropdown" style="background:{{ avatar_gradient(session.get('name') or session.get('roll_number')) }};" aria-label="{{ session.get('name', 'User') }}">{{ user_initials(session.get('name'), session.get('roll_number')) }}</span>
+           {% endif %}
+           <div class="dropdown-dept">{% if current_user %}{{ current_user.department }}{% else %}Dept{% endif %}</div>
+           <div class="dropdown-since">since {% if current_user and current_user.admission_date %}{{ current_user.admission_date }}{% else %}N/A{% endif %}</div>
+        </div>
+        <div class="dropdown-body">
+           <div class="dropdown-roll">{{ session.get('roll_number') }}</div>
+        </div>
+        <div class="dropdown-footer">
+           <a href="{{ url_for('profile') }}" class="btn-dropdown">Detail</a>
+           <a href="{{ url_for('logout') }}" class="btn-dropdown">Sign out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<!-- ── Flash Messages ──────────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, msg in messages %}
+        <div class="flash-msg {% if category == 'error' %}flash-error{% endif %}"
+             {% if category == 'error' %}style="background:#fdecea;border-left:3px solid #e53935;color:#c62828;"{% endif %}>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Page Content ────────────────────────────────────────────────── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <p>© 2024 V.V.P. Engineering College – Campus Lost &amp; Found Portal &nbsp;|&nbsp; NBA Accredited</p>
+</footer>
+
+{% if session.get('user_id') %}
+<!-- ── Shared Handover Confirmation Modal ──────────────────────────── -->
+<div id="handoverModal" class="handover-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="handoverModalTitle" hidden>
+  <div class="handover-modal-card">
+    <div class="handover-modal-header">
+      <h3 id="handoverModalTitle">Confirm Item Handover</h3>
+      <button type="button" class="handover-close-btn" onclick="closeHandoverModal()" aria-label="Close">×</button>
+    </div>
+    <form id="handoverForm" method="POST" action="">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p class="handover-item-label">Item: <strong id="handoverItemName"></strong></p>
+      <div class="form-group">
+        <label class="form-label" for="handover_roll">Collected By — Roll Number <span id="handoverRollReq">*</span></label>
+        <input type="text" id="handover_roll" name="handover_roll" class="form-control"
+               placeholder="e.g. 24EC001" maxlength="32" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="handover_note">Verification / Handover Note (Optional)</label>
+        <textarea id="handover_note" name="handover_note" class="form-control" rows="2"
+                  placeholder="e.g. Verified student ID card before returning" maxlength="500"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeHandoverModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-loading-text="Saving…">Confirm Handover</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Shared Image Crop / Adjust / Resize Modal ───────────────────── -->
+<div id="imageCropModal" class="crop-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle" hidden>
+  <div class="crop-modal-card">
+    <div class="crop-modal-header">
+      <div>
+        <h3 id="cropModalTitle">Adjust &amp; Crop Photo</h3>
+        <span id="cropSizeHint" class="crop-size-hint">Drag to reposition &middot; Scroll or slide to zoom</span>
+      </div>
+      <button type="button" class="handover-close-btn" id="cropCancelX" aria-label="Close">×</button>
+    </div>
+
+    <div class="crop-aspect-row" id="cropAspectRow">
+      <button type="button" class="crop-ratio-btn active" data-ratio="1">1:1</button>
+      <button type="button" class="crop-ratio-btn" data-ratio="1.3333">4:3</button>
+      <button type="button" class="crop-ratio-btn" data-ratio="1.7778">16:9</button>
+      <button type="button" class="crop-ratio-btn" data-ratio="0">Original</button>
+    </div>
+
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas"></canvas>
+      <div class="crop-guide" id="cropGuide" aria-hidden="true"></div>
+    </div>
+
+    <div class="crop-controls">
+      <label class="crop-zoom-wrap">
+        <span>Zoom</span>
+        <input type="range" id="cropZoomSlider" min="1" max="3" step="0.02" value="1">
+        <span id="cropZoomVal">1.0×</span>
+      </label>
+      <div class="crop-btn-row">
+        <button type="button" class="btn btn-secondary crop-mini-btn" id="cropRotateBtn">↻ Rotate 90°</button>
+        <button type="button" class="btn btn-secondary crop-mini-btn" id="cropResetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="form-actions" style="margin-top:12px;">
+      <button type="button" class="btn btn-secondary" id="cropCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="cropApplyBtn">Apply &amp; Use Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Shared Blurred-Background Photo Lightbox ──────────────────────── -->
+<div id="photoLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Photo Preview" hidden>
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">×</button>
+  <div class="lightbox-content">
+    <img id="lightboxImg" src="" alt="Preview" class="lightbox-img">
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function openHandoverModal(btn) {
+    var modal = document.getElementById('handoverModal');
+    if (!modal) return;
+    document.getElementById('handoverForm').action = btn.getAttribute('data-handover-url');
+    document.getElementById('handoverItemName').textContent = btn.getAttribute('data-handover-title') || '';
+    var rollInput = document.getElementById('handover_roll');
+    var rollReq = document.getElementById('handoverRollReq');
+    var isFound = btn.getAttribute('data-handover-type') === 'found';
+    rollInput.value = '';
+    rollInput.required = isFound;
+    rollReq.textContent = isFound ? '*' : '(Optional)';
+    document.getElementById('handover_note').value = '';
+    modal.hidden = false;
+    setTimeout(function() { rollInput.focus(); }, 60);
+}
+function closeHandoverModal() {
+    var modal = document.getElementById('handoverModal');
+    if (modal) modal.hidden = true;
+}
+function toggleUserMenu(e) {
+    if (e) e.stopPropagation();
+    closeReportMenu();
+    document.getElementById("userDropdown").classList.toggle("show");
+}
+function toggleReportMenu(e) {
+    if (e) e.stopPropagation();
+    var ud = document.getElementById("userDropdown");
+    if (ud) ud.classList.remove("show");
+    document.getElementById("reportDropdown").classList.toggle("show");
+    document.getElementById("reportMenuWrapper").classList.toggle("open");
+}
+function closeReportMenu() {
+    var rd = document.getElementById("reportDropdown");
+    var rw = document.getElementById("reportMenuWrapper");
+    if (rd) rd.classList.remove("show");
+    if (rw) rw.classList.remove("open");
+}
+function toggleTheme() {
+    var html = document.documentElement;
+    var isDark = html.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+        html.removeAttribute('data-theme');
+        try { localStorage.setItem('vvp-theme', 'light'); } catch (e) {}
+    } else {
+        html.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem('vvp-theme', 'dark'); } catch (e) {}
+    }
+}
+window.addEventListener('click', function(event) {
+    if (!event.target.closest('.user-menu-wrapper')) {
+        var ud = document.getElementById("userDropdown");
+        if (ud) ud.classList.remove('show');
+    }
+    if (!event.target.closest('.report-menu-wrapper')) {
+        closeReportMenu();
+    }
+});
+window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        var ud = document.getElementById("userDropdown");
+        if (ud) ud.classList.remove('show');
+        closeReportMenu();
+        closeHandoverModal();
+    }
+});
+window.addEventListener('click', function(event) {
+    var hm = document.getElementById('handoverModal');
+    if (hm && !hm.hidden && event.target === hm) {
+        closeHandoverModal();
+    }
+});
+</script>
+</body>
+</html>

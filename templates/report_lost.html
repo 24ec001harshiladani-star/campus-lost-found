@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Report Lost Item{% endblock %}
+
+{% block content %}
+<div class="page-container narrow">
+  <div class="form-card">
+    <div class="form-card-header">
+      <h2 class="icon-text">{{ icon('lost', 20) }}<span>Report a Lost Item</span></h2>
+      <p>Fill in the details so others can help you find it.</p>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" class="item-form" enctype="multipart/form-data" id="report-lost-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label">Item Name / Title *</label>
+        <input type="text" name="title" class="form-control"
+               placeholder="e.g. Blue Scientific Calculator"
+               value="{{ request.form.get('title','') }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" class="form-control" rows="3"
+                  placeholder="Describe the item in detail – colour, brand, any markings..." required>{{ request.form.get('description','') }}</textarea>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select name="category" class="form-control" required>
+            <option value="">Select Category</option>
+            {% for cat in ['Electronics','Bags','ID/Cards','Clothing','Books','Keys','Wallet/Purse','Other'] %}
+              <option value="{{ cat }}" {% if request.form.get('category')==cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date Lost *</label>
+          <input type="date" name="date_lost" class="form-control"
+                 value="{{ request.form.get('date_lost','') }}" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Location Lost *</label>
+        <input type="text" name="location" class="form-control"
+               placeholder="e.g. Library Reading Room, Ground Floor"
+               value="{{ request.form.get('location','') }}" required>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Item Photo (JPG / JPEG, max 5 MB)</label>
+          <input type="file" name="item_photo" class="form-control" accept=".jpg,.jpeg,image/jpeg" data-crop="item" data-max-mb="5">
+          <div class="crop-preview-slot"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location Photo (JPG / JPEG, max 5 MB)</label>
+          <input type="file" name="location_photo" class="form-control" accept=".jpg,.jpeg,image/jpeg" data-crop="item" data-max-mb="5">
+          <div class="crop-preview-slot"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Contact (Email / Phone) *</label>
+        <input type="text" name="contact" class="form-control"
+               placeholder="e.g. yourname@vvp.edu or 98765 43210"
+               value="{{ request.form.get('contact','') }}" required>
+      </div>
+
+      <div class="form-group admin-report-box">
+        <label class="admin-report-label">
+          <input type="checkbox" name="report_to_admin" value="1"
+                 {% if request.form.get('report_to_admin') == '1' %}checked{% endif %}
+                 class="admin-report-checkbox">
+          <span>
+            <strong class="admin-report-title icon-text">
+              {{ icon('admin_alert', 15) }}<span>Report to Admin / Administration (Optional)</span>
+            </strong>
+            <span class="admin-report-sub">
+              Tick this box if the item/thing is valuable or confidential.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-danger">Submit Lost Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

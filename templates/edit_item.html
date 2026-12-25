@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Edit Item{% endblock %}
+
+{% block content %}
+<style>
+.edit-container { max-width: 600px; margin: 30px auto; font-family: 'Roboto', sans-serif; }
+.edit-card { background: #fff; border: 1px solid #dcdcdc; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.edit-header { background: #3979b5; color: white; padding: 15px; font-size: 16px; font-weight: 500; border-top-left-radius: 4px; border-top-right-radius: 4px; }
+.edit-body { padding: 20px; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 13px; color: #444; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 14px; box-sizing: border-box; resize: vertical; }
+.btn-submit { background: #3979b5; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.btn-cancel { background: #e74c3c; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; text-decoration: none; font-weight: bold; margin-left: 10px; }
+</style>
+
+<div class="edit-container">
+    <div class="edit-card">
+        <div class="edit-header">Edit {{ item_type|title }} Item: {{ item.title }}</div>
+        <div class="edit-body">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group"><label>Title</label><input type="text" name="title" value="{{ item.title }}" required></div>
+                <div class="form-group"><label>Description</label><textarea name="description" rows="3" required>{{ item.description }}</textarea></div>
+                <div class="form-group">
+                    <label>Item Type</label>
+                    <select name="new_item_type" required>
+                        <option value="lost" {% if item_type == 'lost' %}selected{% endif %}>Lost</option>
+                        <option value="found" {% if item_type == 'found' %}selected{% endif %}>Found</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="Electronics" {% if item.category == 'Electronics' %}selected{% endif %}>Electronics</option>
+                        <option value="Bags" {% if item.category == 'Bags' %}selected{% endif %}>Bags</option>
+                        <option value="ID/Cards" {% if item.category == 'ID/Cards' %}selected{% endif %}>ID/Cards</option>
+                        <option value="Clothing" {% if item.category == 'Clothing' %}selected{% endif %}>Clothing</option>
+                        <option value="Books" {% if item.category == 'Books' %}selected{% endif %}>Books</option>
+                        <option value="Keys" {% if item.category == 'Keys' %}selected{% endif %}>Keys</option>
+                        <option value="Wallet/Purse" {% if item.category == 'Wallet/Purse' %}selected{% endif %}>Wallet/Purse</option>
+                        <option value="Other" {% if item.category == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Location</label><input type="text" name="location" value="{{ item.location }}" required></div>
+                <div class="form-group"><label>Contact</label><input type="text" name="contact" value="{{ item.contact }}" required></div>
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                    <a href="{{ url_for('my_items') }}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

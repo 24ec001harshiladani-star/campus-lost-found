@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Search Items{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <div class="welcome-banner">
+    <div>
+      <h1 class="page-heading">Search Lost &amp; Found Items</h1>
+      <p class="page-sub">Browse the database or filter by category and type.</p>
+    </div>
+  </div>
+
+  <!-- ── Search Bar + Filters ─────────────────────────────────────── -->
+  <div class="search-panel">
+    <form method="GET" class="search-form-full">
+      <input type="text" name="q" class="search-input-large" placeholder="Search by name, description, or location..."
+        value="{{ query }}">
+
+      <select name="category" class="form-control filter-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if category==cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="type" class="form-control filter-select">
+        <option value="all" {% if item_type=='all' %}selected{% endif %}>Lost + Found</option>
+        <option value="lost" {% if item_type=='lost' %}selected{% endif %}>Lost Only</option>
+        <option value="found" {% if item_type=='found' %}selected{% endif %}>Found Only</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="{{ url_for('search') }}" class="btn btn-secondary">Clear</a>
+    </form>
+  </div>
+
+  <!-- ── Results ─────────────────────────────────────────────────── -->
+  <div class="two-col-grid">
+
+    <!-- Lost Items -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title icon-text">{{ icon('lost', 15) }}<span>Lost Items ({{ lost_items|length }})</span></h2>
+      </div>
+      {% if lost_items %}
+      {% for item in lost_items %}
+      <div class="item-card">
+        <div class="item-card-top">
+          <span class="item-title">{{ item.title }}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            {% if item.is_valuable and (session.role == 'admin' or session.user_id == item.user_id) %}
+              <span class="badge-status icon-text" style="background:#fef3c7; color:#92400e; font-size:10px; gap:4px;">
+                {{ icon('admin_alert' if item.admin_alert_source == 'user' else 'match', 11) }}
+                <span>{{ 'User Alert' if item.admin_alert_source == 'user' else 'AI Alert' }}</span>
+              </span>
+            {% endif %}
+            <span class="badge-status lost">Lost</span>
+          </div>
+        </div>
+        
+        <div class="item-photos" style="display: flex; gap: 10px; margin: 10px 0;">
+          {% if item.item_photo %}
+            <img src="{{ url_for('static', filename='uploads/items/' ~ item.item_photo) }}" alt="Item" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+          {% endif %}
+          {% if item.location_photo %}
+            <img src="{{ url_for('static', filename='uploads/items/' ~ item.location_photo) }}" alt="Location" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+          {% endif %}
+        </div>
+
+        <p class="item-desc">{{ item.description }}</p>
+        <div class="item-details">
+          <span class="icon-text">{{ icon('category', 13) }}<span>{{ item.category }}</span></span>
+          <span class="icon-text">{{ icon('location', 13) }}<span>{{ item.location }}</span></span>
+          <span class="icon-text">{{ icon('date', 13) }}<span>{{ item.date_lost }}</span></span>
+        </div>
+        <div class="item-footer">
+          <span class="item-reporter">By {{ item.name }} ({{ item.roll_number }})</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
+            {% set c = parse_contact(item.contact) %}
+            {% if c.email %}
+              <a href="mailto:{{ c.email }}" class="btn-sm btn-contact icon-text">{{ icon('email', 13) }}<span>Email</span></a>
+            {% endif %}
+            {% if c.phone_href %}
+              <a href="tel:{{ c.phone_href }}" class="btn-sm btn-call icon-text">{{ icon('call', 13) }}<span>Call</span></a>
+            {% endif %}
+            {% if not c.email and not c.phone_href %}
+              <span class="btn-sm btn-contact" style="background:#e2e8f0; color:#334155;">{{ item.contact }}</span>
+            {% endif %}
+            {% if session.user_id != item.user_id %}
+              <a href="{{ url_for('chat', item_type='lost', item_id=item.id, receiver_id=item.user_id) }}" class="btn-sm btn-chat-sm icon-text">{{ icon('chat', 13) }}<span>Chat</span></a>
+            {% endif %}
+            {% if session.role == 'admin' %}
+              <a href="{{ url_for('mark_resolved', item_type='lost', item_id=item.id) }}" class="btn-sm btn-resolve" style="background:#f39c12; color:#fff;" data-hold-confirm data-hold-method="POST" data-hold-label="Hold to resolve">Resolve (Admin)</a>
+              <a href="{{ url_for('delete_item', item_type='lost', item_id=item.id) }}" class="btn-sm btn-delete-item" data-hold-confirm data-hold-method="POST" data-hold-label="Hold to delete">Delete</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="empty-msg">No lost items found{% if query %} for "{{ query }}"{% endif %}.</p>
+      {% endif %}
+    </div>
+
+    <!-- Found Items -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title icon-text">{{ icon('found', 15) }}<span>Found Items ({{ found_items|length }})</span></h2>
+      </div>
+      {% if found_items %}
+      {% for item in found_items %}
+      <div class="item-card">
+        <div class="item-card-top">
+          <span class="item-title">{{ item.title }}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            {% if item.is_valuable and (session.role == 'admin' or session.user_id == item.user_id) %}
+              <span class="badge-status icon-text" style="background:#fef3c7; color:#92400e; font-size:10px; gap:4px;">
+                {{ icon('admin_alert' if item.admin_alert_source == 'user' else 'match', 11) }}
+                <span>{{ 'User Alert' if item.admin_alert_source == 'user' else 'AI Alert' }}</span>
+              </span>
+            {% endif %}
+            <span class="badge-status found">Found</span>
+          </div>
+        </div>
+
+        <div class="item-photos" style="display: flex; gap: 10px; margin: 10px 0;">
+          {% if item.item_photo %}
+            <img src="{{ url_for('static', filename='uploads/items/' ~ item.item_photo) }}" alt="Item" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+          {% endif %}
+          {% if item.location_photo %}
+            <img src="{{ url_for('static', filename='uploads/items/' ~ item.location_photo) }}" alt="Location" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+          {% endif %}
+        </div>
+
+        <p class="item-desc">{{ item.description }}</p>
+        <div class="item-details">
+          <span class="icon-text">{{ icon('category', 13) }}<span>{{ item.category }}</span></span>
+          <span class="icon-text">{{ icon('location', 13) }}<span>{{ item.location }}</span></span>
+          <span class="icon-text">{{ icon('date', 13) }}<span>{{ item.date_found }}</span></span>
+        </div>
+        <div class="item-footer">
+          <span class="item-reporter">By {{ item.name }} ({{ item.roll_number }})</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
+            {% set c = parse_contact(item.contact) %}
+            {% if c.email %}
+              <a href="mailto:{{ c.email }}" class="btn-sm btn-contact icon-text">{{ icon('email', 13) }}<span>Email</span></a>
+            {% endif %}
+            {% if c.phone_href %}
+              <a href="tel:{{ c.phone_href }}" class="btn-sm btn-call icon-text">{{ icon('call', 13) }}<span>Call</span></a>
+            {% endif %}
+            {% if not c.email and not c.phone_href %}
+              <span class="btn-sm btn-contact" style="background:#e2e8f0; color:#334155;">{{ item.contact }}</span>
+            {% endif %}
+            {% if session.user_id != item.user_id %}
+              <a href="{{ url_for('chat', item_type='found', item_id=item.id, receiver_id=item.user_id) }}" class="btn-sm btn-chat-sm icon-text">{{ icon('chat', 13) }}<span>Chat</span></a>
+            {% endif %}
+            {% if session.role == 'admin' %}
+              <button type="button" class="btn-sm btn-resolve" style="background:#f39c12; color:#fff; border:none;"
+                      data-handover-url="{{ url_for('mark_resolved', item_type='found', item_id=item.id) }}"
+                      data-handover-title="{{ item.title }}"
+                      data-handover-type="found"
+                      onclick="openHandoverModal(this)">Resolve (Admin)</button>
+              <a href="{{ url_for('delete_item', item_type='found', item_id=item.id) }}" class="btn-sm btn-delete-item" data-hold-confirm data-hold-method="POST" data-hold-label="Hold to delete">Delete</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="empty-msg">No found items{% if query %} for "{{ query }}"{% endif %}.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

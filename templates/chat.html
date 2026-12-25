@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Chat - VVP Lost & Found{% endblock %}
+
+{% block content %}
+<style>
+    .chat-container {
+        max-width: 800px;
+        margin: 20px auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        height: 80vh;
+    }
+    .chat-header {
+        background: #0d2149;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px 8px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .chat-header .item-info {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+    .chat-messages {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .message {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        font-size: 14px;
+        line-height: 1.4;
+        position: relative;
+    }
+    .message.sent {
+        align-self: flex-end;
+        background: #2a6db5;
+        color: white;
+        border-bottom-right-radius: 2px;
+    }
+    .message.received {
+        align-self: flex-start;
+        background: #e1e8f0;
+        color: #333;
+        border-bottom-left-radius: 2px;
+    }
+    .message-info {
+        font-size: 10px;
+        margin-top: 5px;
+        opacity: 0.7;
+    }
+    .chat-input-area {
+        padding: 20px;
+        border-top: 1px solid #ddd;
+        display: flex;
+        gap: 10px;
+    }
+    .chat-input {
+        flex-grow: 1;
+        padding: 10px 15px;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+        outline: none;
+    }
+    .chat-input:focus {
+        border-color: #2a6db5;
+    }
+    .btn-send-chat {
+        background: #2a6db5;
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+    }
+    .btn-send-chat:hover {
+        background: #1e5a9e;
+    }
+</style>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <div>
+            <h3 style="margin:0;">Chat with {{ recipient.name }}</h3>
+            <div class="item-info">Item: {{ item.title }} ({{ item_type|capitalize }})</div>
+        </div>
+        <a href="{{ url_for('message_list') }}" style="color: white; text-decoration: none; font-size: 13px;">← Back</a>
+    </div>
+
+    <div class="chat-messages" id="message-container">
+        {% for msg in messages %}
+            <div class="message {% if msg.sender_id == session.user_id %}sent{% else %}received{% endif %}">
+                <div>{{ msg.content }}</div>
+                <div class="message-info">{{ msg.sender_name }} • {{ msg.timestamp }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <form method="POST" class="chat-input-area">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="content" class="chat-input" placeholder="Type a message..." required autocomplete="off">
+        <button type="submit" class="btn-send-chat">
+            <span>➤</span>
+        </button>
+    </form>
+</div>
+
+<script>
+    // Auto scroll to bottom
+    const container = document.getElementById('message-container');
+    container.scrollTop = container.scrollHeight;
+</script>
+{% endblock %}

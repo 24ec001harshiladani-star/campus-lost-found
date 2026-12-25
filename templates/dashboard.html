@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Dashboard – VVP Lost & Found{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  {% if session.get('role') == 'admin' %}
+  <!-- ── ADMIN: Control Panel Banner ──────────────────────────────────── -->
+  <div class="welcome-banner admin-cp-banner">
+    <div>
+      <h1 class="page-heading" style="color:#fff; margin:0;">Admin Control Panel</h1>
+      <p class="page-sub" style="color:rgba(255,255,255,0.8);">VVP Lost &amp; Found – Full System Access</p>
+    </div>
+    <div class="banner-actions">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4);">&#9881; Admin Panel</a>
+    </div>
+  </div>
+
+  <!-- ── Admin Portal Overview Stats ──────────────────────────────────── -->
+  <div style="margin: 0 0 20px; display: flex; gap: 10px; align-items: center;">
+    <h2 style="font-size:14px; font-weight:700; color:#333333; margin:0;">Portal Overview</h2>
+    <div style="flex:1; border-top: 1px solid #e2e8f0;"></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card stat-lost">
+      <div class="stat-icon-box">{{ icon('lost', 22) }}</div>
+      <div class="stat-number">{{ stats.total_lost }}</div>
+      <div class="stat-label">Active Lost Items</div>
+    </div>
+    <div class="stat-card stat-found">
+      <div class="stat-icon-box">{{ icon('found', 22) }}</div>
+      <div class="stat-number">{{ stats.total_found }}</div>
+      <div class="stat-label">Active Found Items</div>
+    </div>
+    <div class="stat-card stat-resolved">
+      <div class="stat-icon-box">{{ icon('resolved', 22) }}</div>
+      <div class="stat-number">{{ stats.total_resolved }}</div>
+      <div class="stat-label">Items Resolved</div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ── STUDENT: Welcome Banner ───────────────────────────────────────── -->
+  <div class="welcome-banner">
+    <div>
+      <h1 class="page-heading">Welcome, {{ session.name }}</h1>
+      <p class="page-sub">Roll No: {{ session.roll_number }} &nbsp;|&nbsp; VVP Lost &amp; Found Portal</p>
+    </div>
+    <div class="banner-actions">
+      <a href="{{ url_for('report_lost') }}"  class="btn btn-danger">+ Report Lost</a>
+      <a href="{{ url_for('report_found') }}" class="btn btn-primary">+ Report Found</a>
+    </div>
+  </div>
+
+  <!-- ── STUDENT: Stats Cards ─────────────────────────────────────────── -->
+  <div class="stats-grid">
+    <div class="stat-card stat-lost">
+      <div class="stat-icon-box">{{ icon('lost', 22) }}</div>
+      <div class="stat-number">{{ stats.total_lost }}</div>
+      <div class="stat-label">Active Lost Items</div>
+    </div>
+    <div class="stat-card stat-found">
+      <div class="stat-icon-box">{{ icon('found', 22) }}</div>
+      <div class="stat-number">{{ stats.total_found }}</div>
+      <div class="stat-label">Active Found Items</div>
+    </div>
+    <div class="stat-card stat-resolved">
+      <div class="stat-icon-box">{{ icon('resolved', 22) }}</div>
+      <div class="stat-number">{{ stats.total_resolved }}</div>
+      <div class="stat-label">Items Resolved</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Quick Search ────────────────────────────────────────────────── -->
+  <div class="quick-search-box">
+    <form action="{{ url_for('search') }}" method="GET" class="quick-search-form">
+      <input type="text" name="q" class="search-input"
+             placeholder="Search lost or found items by name, category, location...">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+
+  <!-- ── Recent Items ────────────────────────────────────────────────── -->
+  <div class="two-col-grid">
+
+    <!-- Lost Items -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title icon-text">{{ icon('lost', 15) }}<span>Recent Lost Items</span></h2>
+        <a href="{{ url_for('search') }}?type=lost" class="view-all">View All →</a>
+      </div>
+      {% if recent_lost %}
+        {% for item in recent_lost %}
+        <div class="item-row" style="display: flex; gap: 15px; border-bottom: 1px solid #eee; padding: 10px 14px;">
+          {% if item.item_photo %}
+            <img src="{{ url_for('static', filename='uploads/items/' ~ item.item_photo) }}" alt="Item" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+          {% endif %}
+          <div class="item-info" style="flex:1;">
+            <span class="item-title" style="display:block; font-weight:700;">{{ item.title }}</span>
+            <span class="item-meta" style="display:block; font-size:12px; color:#666;">{{ item.category }} &middot; {{ item.location }}</span>
+            <span class="item-meta" style="display:block; font-size:11px; color:#888;">By {{ item.name }}</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge-category" style="display:block; margin-bottom:5px;">{{ item.category }}</span>
+            {% if session.user_id != item.user_id %}
+              <a href="{{ url_for('chat', item_type='lost', item_id=item.id, receiver_id=item.user_id) }}" class="icon-text" style="font-size:11.5px; color:#2a6db5; text-decoration:none; font-weight:500;">{{ icon('chat', 13) }}<span>Chat</span></a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-msg">No active lost items.</p>
+      {% endif %}
+    </div>
+
+    <!-- Found Items -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title icon-text">{{ icon('found', 15) }}<span>Recent Found Items</span></h2>
+        <a href="{{ url_for('search') }}?type=found" class="view-all">View All →</a>
+      </div>
+      {% if recent_found %}
+        {% for item in recent_found %}
+        <div class="item-row" style="display: flex; gap: 15px; border-bottom: 1px solid #eee; padding: 10px 14px;">
+          {% if item.item_photo %}
+            <img src="{{ url_for('static', filename='uploads/items/' ~ item.item_photo) }}" alt="Item" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+          {% endif %}
+          <div class="item-info" style="flex:1;">
+            <span class="item-title" style="display:block; font-weight:700;">{{ item.title }}</span>
+            <span class="item-meta" style="display:block; font-size:12px; color:#666;">{{ item.category }} &middot; {{ item.location }}</span>
+            <span class="item-meta" style="display:block; font-size:11px; color:#888;">By {{ item.name }}</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge-category" style="display:block; margin-bottom:5px;">{{ item.category }}</span>
+            {% if session.user_id != item.user_id %}
+              <a href="{{ url_for('chat', item_type='found', item_id=item.id, receiver_id=item.user_id) }}" class="icon-text" style="font-size:11.5px; color:#2a6db5; text-decoration:none; font-weight:500;">{{ icon('chat', 13) }}<span>Chat</span></a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-msg">No active found items.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<style>
+.admin-cp-banner {
+  background: linear-gradient(135deg, #151B54 0%, #1e40af 100%);
+  border-radius: 16px;
+  padding: 35px;
+  box-shadow: 0 10px 30px rgba(21,27,84,0.3);
+}
+/* Panel headings – #337AB7 background, white text */
+.section-header {
+  background: #337AB7 !important;
+}
+.section-title {
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+.view-all { color: rgba(255,255,255,0.85) !important; }
+/* All bold body text */
+strong, b, .item-title, .stat-number {
+  color: #333333;
+  font-size: 14px;
+}
+</style>
+{% endblock %}

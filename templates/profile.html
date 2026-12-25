@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Profile - VVP Lost & Found{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- ── Top Profile Header ─────────────────────────────────────── -->
+    <form method="POST" enctype="multipart/form-data" id="profile-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="profile-header-card">
+            <div class="header-content">
+                <div class="avatar-wrapper">
+                    {% if has_profile_pic(user.profile_pic) %}
+                        <img src="{{ url_for('static', filename='uploads/profile_pics/' ~ user.profile_pic) }}" alt="{{ user.name or user.roll_number }}" class="main-avatar" data-lightbox="{{ user.name or user.roll_number }} – Profile Photo">
+                    {% else %}
+                        <span class="avatar-initials avatar-initials-profile" style="background:{{ avatar_gradient(user.name or user.roll_number) }};" aria-label="{{ user.name or user.roll_number }}">{{ user_initials(user.name, user.roll_number) }}</span>
+                    {% endif %}
+                    <label for="file-upload" class="avatar-edit-btn" title="Upload & crop JPG / JPEG (max 2 MB)">
+                        {{ icon('camera', 15) }}
+                    </label>
+                    <input id="file-upload" class="file-input" type="file" name="profile_pic" accept=".jpg,.jpeg,image/jpeg" data-crop="profile" data-max-mb="2" data-auto-submit="profile-form" style="display:none;">
+                </div>
+                <div class="user-id-info">
+                    <h1 class="user-name">{{ user.name }}</h1>
+                    <p class="user-meta">{{ user.roll_number }} &middot; {{ user.department }}</p>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                        <span class="role-badge {% if user.role == 'admin' %}role-admin{% endif %}" style="margin-top:0;">{{ user.role|upper }}</span>
+                        <a href="#change-password" class="header-pwd-btn icon-text">{{ icon('lock', 13) }}<span>Change Password</span></a>
+                    </div>
+                </div>
+            </div>
+            {% if user.role == 'admin' %}
+            <div class="privilege-ribbon">Administrator Privileges Active</div>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="profile-grid">
+        <!-- Left Column -->
+        <div class="profile-main">
+
+            {% if user.role == 'admin' %}
+            <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <!-- ── ADMIN ONLY: Staff Detail ──────────────────────────── -->
+            <div class="content-card" style="border-top: 4px solid #337AB7;">
+                <div class="card-header-inner" style="background:#337AB7; border-radius:19px 19px 0 0;">
+                    <h3 style="color:#fff; font-weight:800; font-size:16px; margin:0;">Staff Detail</h3>
+                </div>
+                <div class="card-body-inner">
+                    <div class="staff-form-grid">
+                        <div class="staff-field">
+                            <label class="staff-label">Staff / User ID</label>
+                            <input type="text" name="roll_number" value="{{ user.roll_number }}"
+                                   class="staff-input" placeholder="Staff ID / Roll Number">
+                        </div>
+                        <div class="staff-field">
+                            <label class="staff-label">Email Address</label>
+                            <input type="email" name="email" value="{{ user.email }}"
+                                   class="staff-input" placeholder="Email address">
+                        </div>
+                        <div class="staff-field">
+                            <label class="staff-label">Contact Number</label>
+                            <input type="text" name="phone_no" value="{{ user.phone_no or '' }}"
+                                   class="staff-input" placeholder="Phone / Mobile number">
+                        </div>
+                    </div>
+                    <div style="margin-top:20px; text-align:right;">
+                        <button type="submit" class="btn btn-primary" style="background:#337AB7; border:none; padding:10px 28px; font-weight:700; border-radius:8px;">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+            </form>
+
+                <!-- ── ADMIN ONLY: Administration Privileges ─────────────── -->
+                <div class="content-card admin-special-card" style="margin-top: 25px; border-top: 4px solid #337AB7;">
+                    <div class="card-header-inner" style="background:#337AB7; border-radius:19px 19px 0 0;">
+                        <h3 style="color:#fff; font-weight:800; font-size:16px; margin:0;">Administration Privileges</h3>
+                    </div>
+                    <div class="card-body-inner">
+                        <!-- Red Role Sub-line -->
+                        <p style="color:#c0392b; font-size:14px; font-weight:800; margin-bottom:18px; letter-spacing:0.3px;">
+                            Role: System Administration
+                        </p>
+                        <div class="admin-priv-box">
+                            <div class="priv-row">
+                                <span class="priv-label" style="font-weight:800; color:#333333;">Access Level</span>
+                                <div class="priv-desc" style="font-weight:700; color:#333333;">Full System Access (Read / Write / Delete)</div>
+                            </div>
+                            <div class="priv-row">
+                                <span class="priv-label" style="font-weight:800; color:#333333;">Monitoring</span>
+                                <div class="priv-desc" style="font-weight:700; color:#333333;">User Integrity &amp; System Event monitoring enabled.</div>
+                            </div>
+                            <div class="priv-row">
+                                <span class="priv-label" style="font-weight:800; color:#333333;">Dashboard View</span>
+                                <div class="priv-desc" style="font-weight:700; color:#333333;">Full Admin Portal view with system-level controls.</div>
+                            </div>
+                            <div class="priv-row" style="margin-bottom:0;">
+                                <span class="priv-label" style="font-weight:800; color:#333333;">Permissions</span>
+                                <div class="priv-desc" style="font-weight:700; color:#333333;">User Impersonation, Broadcast Announcements, Item Resolution.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% else %}
+                <!-- ── STUDENT: Personal Details ─────────────────────────── -->
+                <div class="content-card">
+                    <div class="card-header-inner">
+                        <h3>Personal Details</h3>
+                    </div>
+                    <div class="card-body-inner">
+                        <div class="details-list">
+                            <div class="detail-item">
+                                <span class="detail-label">Full Name</span>
+                                <span class="detail-value">{{ user.name }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Email Address</span>
+                                <span class="detail-value">{{ user.email }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Enrollment No.</span>
+                                <span class="detail-value">{{ user.enrollment_no or 'N/A' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Mobile Number</span>
+                                <span class="detail-value">{{ user.mobile_no or 'N/A' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Date of Birth</span>
+                                <span class="detail-value">{{ user.dob or 'N/A' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Gender</span>
+                                <span class="detail-value">{{ user.gender or 'N/A' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── STUDENT: Academic Information ─────────────────────── -->
+                <div class="content-card" style="margin-top: 25px;">
+                    <div class="card-header-inner">
+                        <h3>Academic Information</h3>
+                    </div>
+                    <div class="card-body-inner">
+                        <div class="details-list">
+                            <div class="detail-item">
+                                <span class="detail-label">Department</span>
+                                <span class="detail-value">{{ user.department }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Current Semester</span>
+                                <span class="detail-value">Semester {{ user.current_sem or '1' }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Admission Year</span>
+                                <span class="detail-value">{{ user.admission_year or 'N/A' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ── Change Password Card (Both Student & Admin) ───────── -->
+                <div class="content-card" id="change-password" style="margin-top: 25px; border-top: 4px solid #2a6db5;">
+                    <div class="card-header-inner" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 class="icon-text">{{ icon('lock', 17) }}<span>Change Password</span></h3>
+                        <span style="font-size:12px; color:#64748b; font-weight:600;">Account Security</span>
+                    </div>
+                    <div class="card-body-inner">
+                        <p class="section-desc" style="margin-bottom:18px;">
+                            Update your password for User ID <strong>{{ user.roll_number }}</strong>. Use at least 6 characters.
+                        </p>
+                        <form method="POST" action="{{ url_for('change_password') }}" class="pwd-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="staff-field">
+                                <label class="staff-label" for="current_password">Current Password *</label>
+                                <div class="pwd-input-wrap">
+                                    <input type="password" id="current_password" name="current_password"
+                                           class="staff-input" placeholder="Enter your current password" required>
+                                    <button type="button" class="pwd-toggle" onclick="togglePwd('current_password', this)" aria-label="Show password">👁</button>
+                                </div>
+                            </div>
+                            <div class="pwd-row-2">
+                                <div class="staff-field">
+                                    <label class="staff-label" for="new_password">New Password *</label>
+                                    <div class="pwd-input-wrap">
+                                        <input type="password" id="new_password" name="new_password"
+                                               class="staff-input" placeholder="Minimum 6 characters" minlength="6" required>
+                                        <button type="button" class="pwd-toggle" onclick="togglePwd('new_password', this)" aria-label="Show password">👁</button>
+                                    </div>
+                                </div>
+                                <div class="staff-field">
+                                    <label class="staff-label" for="confirm_password">Confirm New Password *</label>
+                                    <div class="pwd-input-wrap">
+                                        <input type="password" id="confirm_password" name="confirm_password"
+                                               class="staff-input" placeholder="Re-enter new password" minlength="6" required>
+                                        <button type="button" class="pwd-toggle" onclick="togglePwd('confirm_password', this)" aria-label="Show password">👁</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:6px;">
+                                <a href="{{ url_for('forgot_password') }}" style="font-size:13px; color:#2a6db5; font-weight:600;">
+                                    Forgot current password? Send reset link
+                                </a>
+                                <button type="submit" class="btn btn-primary" style="background:#2a6db5; border:none; padding:10px 26px; font-weight:700; border-radius:8px;">
+                                    Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+        </div>
+
+        <!-- Right Column: Security & Stats -->
+        <div class="profile-side">
+            <div class="content-card security-card">
+                <div class="card-header-inner" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>Security & Sessions</h3>
+                    <span style="font-size: 18px;">🛡️</span>
+                </div>
+                <div class="card-body-inner">
+                    <p class="section-desc">Recent login activities for your account.</p>
+                    <ul class="login-list">
+                        {% for log in login_history %}
+                        <li>
+                            <div class="login-info">
+                                <span class="login-ip">{{ log.ip_address or '0.0.0.0' }}</span>
+                                <span class="login-time">{{ log.login_time }}</span>
+                            </div>
+                            <span class="badge-status {% if log.logout_time %}status-off{% else %}status-on{% endif %}">
+                                {{ 'CLOSED' if log.logout_time else 'ACTIVE' }}
+                            </span>
+                        </li>
+                        {% else %}
+                        <li class="empty-li">No recent sessions</li>
+                        {% endfor %}
+                    </ul>
+                    <a href="{{ url_for('full_login_history') }}" class="view-more-link">View All History →</a>
+                </div>
+            </div>
+
+            <div class="content-card stats-card" style="margin-top: 25px;">
+                <div class="card-header-inner">
+                    <h3>My Portal Stats</h3>
+                </div>
+                <div class="card-body-inner">
+                    <div class="side-stat">
+                        <span class="side-stat-val">{{ session.get('report_count', 0) }}</span>
+                        <span class="side-stat-label">Reports Submitted</span>
+                    </div>
+                    <p style="font-size: 12px; color: #94a3b8; margin-top:15px; text-align:center;">User since {{ user.created_at[:10] }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePwd(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    if (el.type === 'password') {
+        el.type = 'text';
+        btn.textContent = '🙈';
+    } else {
+        el.type = 'password';
+        btn.textContent = '👁';
+    }
+}
+</script>
+
+<style>
+/* PREMIUM PROFILE STYLES */
+.profile-header-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+.header-content { display: flex; align-items: center; gap: 30px; position: relative; z-index: 2; }
+.avatar-wrapper { position: relative; }
+.main-avatar { width: 110px; height: 110px; border-radius: 30px; border: 4px solid #f1f5f9; object-fit: cover; }
+.avatar-edit-btn {
+    position: absolute; bottom: -5px; right: -5px;
+    background: #3b82f6; color: #fff; width: 32px; height: 32px;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+.user-name { margin: 0; font-size: 28px; font-weight: 800; color: #1e293b; }
+.user-meta { margin: 5px 0; color: #64748b; font-size: 16px; font-weight: 500; }
+.role-badge { 
+    display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 800;
+    background: #e0f2fe; color: #0369a1; text-transform: uppercase; margin-top: 8px;
+}
+.role-admin { background: #fee2e2; color: #991b1b; }
+.privilege-ribbon {
+    position: absolute; top: 20px; right: -30px; background: #ef4444; color: #fff;
+    padding: 5px 40px; transform: rotate(45deg); font-size: 11px; font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.profile-grid { display: grid; grid-template-columns: 1fr 340px; gap: 30px; }
+.content-card { background: #fff; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #f1f5f9; }
+.card-header-inner { padding: 20px 25px; border-bottom: 1px solid #f1f5f9; }
+.card-header-inner h3 { margin:0; font-size: 17px; font-weight: 700; color: #334155; }
+.card-body-inner { padding: 25px; }
+
+.details-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.detail-item { display: flex; flex-direction: column; gap: 5px; }
+.detail-label { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+.detail-value { font-size: 15px; font-weight: 600; color: #1e293b; }
+
+.section-desc { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+.login-list { list-style: none; padding: 0; margin: 0; }
+.login-list li { 
+    display: flex; justify-content: space-between; align-items: center; 
+    padding: 12px 0; border-bottom: 1px solid #f1f5f9;
+}
+.login-list li:last-child { border-bottom: none; }
+.login-info { display: flex; flex-direction: column; }
+.login-ip { font-size: 14px; font-weight: 700; color: #1e293b; font-family: monospace; }
+.login-time { font-size: 11px; color: #94a3b8; }
+.badge-status { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 5px; }
+.status-on { background: #dcfce7; color: #166534; }
+.status-off { background: #f1f5f9; color: #64748b; }
+.view-more-link { 
+    display: block; margin-top: 20px; text-align: center; font-size: 13px; 
+    font-weight: 700; color: #3b82f6; text-decoration: none; 
+}
+
+.side-stat { text-align: center; padding: 20px; background: #f8fafc; border-radius: 15px; }
+.side-stat-val { display: block; font-size: 32px; font-weight: 800; color: #1e293b; }
+.side-stat-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+
+.admin-priv-box { background: #f8fafc; padding: 20px; border-radius: 15px; }
+.priv-row { margin-bottom: 15px; }
+.priv-row:last-child { margin-bottom: 0; }
+.priv-label { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 5px; }
+.priv-desc { font-size: 14px; color: #475569; font-weight: 500; }
+
+@media (max-width: 900px) {
+    .profile-grid { grid-template-columns: 1fr; }
+    .details-list { grid-template-columns: 1fr; }
+}
+
+/* Staff Detail Form */
+.staff-form-grid { display: flex; flex-direction: column; gap: 16px; }
+.staff-field { display: flex; flex-direction: column; gap: 6px; }
+.staff-label { font-size: 12px; font-weight: 800; color: #333333; text-transform: uppercase; letter-spacing: 0.5px; }
+.staff-input {
+    width: 100%; padding: 10px 14px;
+    border: 2px solid #e2e8f0; border-radius: 8px;
+    font-size: 14px; font-weight: 600; color: #1e293b;
+    background: #f8fafc; font-family: 'Roboto', sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.staff-input:focus { border-color: #337AB7; outline: none; box-shadow: 0 0 0 3px rgba(51,122,183,0.15); background: #fff; }
+.header-pwd-btn {
+    display: inline-block; padding: 4px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; color: #2a6db5;
+    background: #eef4fb; border: 1px solid #bfdbfe; text-decoration: none;
+}
+.header-pwd-btn:hover { background: #dbeafe; text-decoration: none; }
+.pwd-form { display: flex; flex-direction: column; gap: 16px; }
+.pwd-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pwd-input-wrap { position: relative; }
+.pwd-input-wrap .staff-input { padding-right: 42px; }
+.pwd-toggle {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 15px; opacity: 0.7;
+}
+.pwd-toggle:hover { opacity: 1; }
+@media (max-width: 700px) {
+    .pwd-row-2 { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}

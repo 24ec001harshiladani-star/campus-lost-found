@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Login History – VVP Lost & Found{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 25px;">
+        <div>
+            <h1 class="page-heading">🔐 Login Session History</h1>
+            <p class="page-sub">Monitor all your past login activities for security.</p>
+        </div>
+        <div class="filter-box" style="background: #fff; padding: 10px 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #edf2f7;">
+            <form action="{{ url_for('full_login_history') }}" method="GET" style="display: flex; align-items: center; gap: 10px;">
+                <label for="month" style="font-size: 13px; font-weight: 700; color: #64748b;">Filter by Month:</label>
+                <select name="month" id="month" class="form-control" style="width: auto; height: 36px; padding: 0 10px; font-size: 13px; border: 1px solid #e2e8f0; border-radius: 6px;" onchange="this.form.submit()">
+                    <option value="">All Months</option>
+                    {% for m in range(1, 13) %}
+                        {% set m_str = "%02d" % m %}
+                        <option value="{{ m_str }}" {% if selected_month == m_str %}selected{% endif %}>
+                            {{ ["January","February","March","April","May","June","July","August","September","October","November","December"][m-1] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="content-card history-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Login Time</th>
+                    <th>Logout Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><code>{{ log.ip_address or '0.0.0.0' }}</code></td>
+                    <td>{{ log.login_time }}</td>
+                    <td>{{ log.logout_time or 'Active' }}</td>
+                    <td>
+                        {% if log.logout_time %}
+                        <span class="status-badge status-closed">Closed</span>
+                        {% else %}
+                        <span class="status-badge status-active">Current</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-msg">No login history recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div style="margin-top:20px;">
+        <a href="{{ url_for('profile') }}" class="btn btn-secondary">← Back to Profile</a>
+    </div>
+</div>
+
+<style>
+.history-card { border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; }
+.data-table th { background: #f8fafc; padding: 15px; color: #64748b; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #edf2f7; }
+.data-table td { padding: 15px; border-bottom: 1px solid #edf2f7; color: #334155; font-size: 14px; }
+.status-badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.status-active { background: #dcfce7; color: #166534; }
+.status-closed { background: #f1f5f9; color: #475569; }
+.empty-msg { text-align: center; color: #94a3b8; padding: 40px !important; }
+</style>
+{% endblock %}

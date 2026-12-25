@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}My Items{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="welcome-banner">
+    <div>
+      <h1 class="page-heading">My Reported Items</h1>
+      <p class="page-sub">Manage, confirm handovers, or withdraw your lost and found reports.</p>
+    </div>
+  </div>
+
+  <div class="two-col-grid">
+
+    <!-- My Lost Items -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title icon-text">{{ icon('lost', 15) }}<span>My Lost Reports ({{ my_lost|length }})</span></h2>
+        <a href="{{ url_for('report_lost') }}" class="btn btn-danger" style="font-size:13px;padding:5px 12px">+ Add</a>
+      </div>
+      {% if my_lost %}
+        {% for item in my_lost %}
+        <div class="item-card">
+          <div class="item-card-top">
+            <span class="item-title">{{ item.title }}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              {% if item.is_valuable %}
+              <span class="badge-status" style="background:#fef3c7; color:#92400e; font-size:10px;">
+                {{ 'Admin Alerted' if item.admin_alert_source == 'user' else 'AI Alerted Admin' }}
+              </span>
+              {% endif %}
+              <span class="badge-status {% if item.status=='resolved' %}resolved{% else %}lost{% endif %}">
+                {{ item.status|capitalize }}
+              </span>
+            </div>
+          </div>
+          <p class="item-desc">{{ item.description }}</p>
+          <div class="item-details">
+            <span class="icon-text">{{ icon('category', 13) }}<span>{{ item.category }}</span></span>
+            <span class="icon-text">{{ icon('location', 13) }}<span>{{ item.location }}</span></span>
+            <span class="icon-text">{{ icon('date', 13) }}<span>{{ item.date_lost }}</span></span>
+          </div>
+          {% if item.status == 'resolved' and (item.handover_roll or item.handover_note or item.resolved_at) %}
+          <div class="handover-summary">
+            <strong>Resolved</strong>
+            {% if item.handover_roll %} &middot; Roll: <strong>{{ item.handover_roll }}</strong>{% endif %}
+            {% if item.resolved_at %} &middot; {{ item.resolved_at[:16] }}{% endif %}
+            {% if item.handover_note %}<div class="handover-summary-note">Note: {{ item.handover_note }}</div>{% endif %}
+          </div>
+          {% endif %}
+          <div class="item-footer" style="flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              {% if item.status == 'active' %}
+              <a href="{{ url_for('user_edit_item', item_type='lost', item_id=item.id) }}"
+                 class="btn-sm" style="background:#f39c12; color:#fff; padding:5px 11px; border-radius:5px; text-decoration:none; font-size:12px;">Edit</a>
+              <a href="{{ url_for('mark_resolved', item_type='lost', item_id=item.id) }}"
+                 class="btn-sm btn-resolve"
+                 data-hold-confirm data-hold-method="POST" data-hold-label="Hold to resolve">Mark Resolved</a>
+              {% endif %}
+              <a href="{{ url_for('delete_item', item_type='lost', item_id=item.id) }}"
+                 class="btn-sm btn-delete-item"
+                 data-hold-confirm data-hold-method="POST" data-hold-label="Hold to delete">Delete</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-msg">You haven't reported any lost items yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- My Found Items -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title icon-text">{{ icon('found', 15) }}<span>My Found Reports ({{ my_found|length }})</span></h2>
+        <a href="{{ url_for('report_found') }}" class="btn btn-primary" style="font-size:13px;padding:5px 12px">+ Add</a>
+      </div>
+      {% if my_found %}
+        {% for item in my_found %}
+        <div class="item-card">
+          <div class="item-card-top">
+            <span class="item-title">{{ item.title }}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              {% if item.is_valuable %}
+              <span class="badge-status" style="background:#fef3c7; color:#92400e; font-size:10px;">
+                {{ 'Admin Alerted' if item.admin_alert_source == 'user' else 'AI Alerted Admin' }}
+              </span>
+              {% endif %}
+              <span class="badge-status {% if item.status=='resolved' %}resolved{% else %}found{% endif %}">
+                {{ item.status|capitalize }}
+              </span>
+            </div>
+          </div>
+          <p class="item-desc">{{ item.description }}</p>
+          <div class="item-details">
+            <span class="icon-text">{{ icon('category', 13) }}<span>{{ item.category }}</span></span>
+            <span class="icon-text">{{ icon('location', 13) }}<span>{{ item.location }}</span></span>
+            <span class="icon-text">{{ icon('date', 13) }}<span>{{ item.date_found }}</span></span>
+          </div>
+          {% if item.status == 'resolved' and (item.handover_roll or item.handover_note or item.resolved_at) %}
+          <div class="handover-summary">
+            <strong>Handed Over</strong>
+            {% if item.handover_roll %} to <strong>{{ item.handover_roll }}</strong>{% endif %}
+            {% if item.resolved_at %} &middot; {{ item.resolved_at[:16] }}{% endif %}
+            {% if item.handover_note %}<div class="handover-summary-note">Note: {{ item.handover_note }}</div>{% endif %}
+          </div>
+          {% endif %}
+          <div class="item-footer" style="flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              {% if item.status == 'active' %}
+              <a href="{{ url_for('user_edit_item', item_type='found', item_id=item.id) }}"
+                 class="btn-sm" style="background:#f39c12; color:#fff; padding:5px 11px; border-radius:5px; text-decoration:none; font-size:12px;">Edit</a>
+              <button type="button"
+                      class="btn-sm btn-resolve"
+                      style="border:none;"
+                      data-handover-url="{{ url_for('mark_resolved', item_type='found', item_id=item.id) }}"
+                      data-handover-title="{{ item.title }}"
+                      data-handover-type="found"
+                      onclick="openHandoverModal(this)">Mark Returned</button>
+              {% endif %}
+              <a href="{{ url_for('delete_item', item_type='found', item_id=item.id) }}"
+                 class="btn-sm btn-delete-item"
+                 data-hold-confirm data-hold-method="POST" data-hold-label="Hold to delete">Delete</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-msg">You haven't reported any found items yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

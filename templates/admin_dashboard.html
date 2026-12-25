@@ -1,0 +1,488 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Admin Control Panel - VVP Lost & Found{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    
+    <!-- ── Admin Header ────────────────────────────────────────────────── -->
+    <div class="welcome-banner admin-banner" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+        <div>
+            <h1 class="page-heading" style="color: #fff; margin:0;">Admin Control Panel</h1>
+            <p class="page-sub" style="color: rgba(255,255,255,0.8);">VVP Lost & Found – Full System Access & Privileges</p>
+        </div>
+        <div class="banner-actions">
+            <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; padding: 8px 15px; border-radius: 20px; font-weight: 600;">System Administrator</span>
+        </div>
+    </div>
+
+    <!-- ── Admin Tab Switcher ─────────────────────────────────────────── -->
+    <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab-btn active" role="tab" aria-selected="true" onclick="switchAdminTab('overview', this)">
+            Overview &amp; Active ({{ lost_items|length + found_items|length }})
+        </button>
+        <button type="button" class="admin-tab-btn" role="tab" aria-selected="false" onclick="switchAdminTab('resolved', this)">
+            Resolved / Archived ({{ resolved_items|length }})
+        </button>
+    </div>
+
+    <div id="admin-tab-overview" class="admin-tab-panel">
+    <!-- ── Broadcast Section (Replaces Welcome) ─────────────────────────── -->
+    <div class="content-card broadcast-card" style="margin-bottom: 30px; border-left: 5px solid #3b82f6;">
+        <div class="card-header" style="padding: 20px; border-bottom: 1px solid #edf2f7; display: flex; align-items: center; gap: 10px;">
+            {{ icon('broadcast', 20) }}
+            <h2 style="margin:0; font-size: 18px; font-weight: 700; color: #1e293b;">Broadcast Announcement</h2>
+        </div>
+        <div class="card-body" style="padding: 25px;">
+            <p style="margin-bottom: 18px; color: #64748b; font-size: 14px;">Select one or multiple branches and batches, or leave <strong>All</strong> selected to broadcast to everyone.</p>
+            <form action="{{ url_for('admin_broadcast') }}" method="POST" class="broadcast-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group" style="max-width: 280px; margin-bottom: 16px;">
+                    <label class="broadcast-label" for="target_course">Target Course</label>
+                    <select name="target_course" id="target_course" class="form-control" style="width: 100%; height: 42px; border: 2px solid #e2e8f0; border-radius: 8px; padding: 0 14px; font-size: 14px;">
+                        <option value="all">All Courses</option>
+                        <option value="BE">Degree (BE)</option>
+                        <option value="DE">Diploma (DE)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <div class="broadcast-label-row">
+                        <label class="broadcast-label">Target Branches</label>
+                        <span class="broadcast-count" id="branchCountLabel">All Departments</span>
+                    </div>
+                    <div class="chip-group" id="branchChips">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <div class="broadcast-label-row">
+                        <label class="broadcast-label">Target Batches</label>
+                        <span class="broadcast-count" id="batchCountLabel">All Batches</span>
+                    </div>
+                    <div class="chip-group" id="batchChips">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <input type="text" name="broadcast_message" class="search-input" 
+                           placeholder="Type your announcement here..." 
+                           maxlength="500"
+                           required
+                           style="flex: 1; min-width: 240px; height: 48px; font-size: 15px; border: 2px solid #e2e8f0; border-radius: 10px; padding: 0 18px;">
+                    <button type="submit" class="btn btn-primary" style="height: 48px; padding: 0 28px; border-radius: 10px; font-weight: 700; letter-spacing: 0.4px; background: #337AB7;">
+                        Send Targeted Broadcast
+                    </button>
+                </div>
+            </form>
+
+            <script>
+                (function() {
+                    const targetCourse = document.getElementById('target_course');
+                    const branchChips = document.getElementById('branchChips');
+                    const batchChips = document.getElementById('batchChips');
+                    const branchCountLabel = document.getElementById('branchCountLabel');
+                    const batchCountLabel = document.getElementById('batchCountLabel');
+
+                    const allDepts = [
+                        { val: 'MECH', short: 'MECH', title: 'Mechanical (MECH)' },
+                        { val: 'EC',   short: 'EC',   title: 'Electronic & Communication (EC)' },
+                        { val: 'CL',   short: 'CL',   title: 'Civil (CL)' },
+                        { val: 'CE',   short: 'CE',   title: 'Computer (CE)' },
+                        { val: 'IT',   short: 'IT',   title: 'Information Technology (IT)' },
+                        { val: 'EE',   short: 'EE',   title: 'Electrical (EE)' },
+                        { val: 'BT',   short: 'BT',   title: 'Biotechnology (BT)' },
+                        { val: 'CH',   short: 'CH',   title: 'Chemical (CH)' }
+                    ];
+
+                    const diplomaDepts = [
+                        { val: 'MECH', short: 'MECH', title: 'Mechanical (MECH)' },
+                        { val: 'CH',   short: 'CH',   title: 'Chemical (CH)' },
+                        { val: 'EE',   short: 'EE',   title: 'Electrical (EE)' },
+                        { val: 'IT',   short: 'IT',   title: 'Information Technology (IT)' },
+                        { val: 'CE',   short: 'CE',   title: 'Computer (CE)' },
+                        { val: 'CL',   short: 'CL',   title: 'Civil (CL)' }
+                    ];
+
+                    function buildChipGroup(container, inputName, allText, items, countEl) {
+                        const prevSelected = new Set(
+                            Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
+                                 .map(i => i.value)
+                        );
+                        container.textContent = '';
+
+                        function updateLabel() {
+                            const checked = Array.from(container.querySelectorAll('input[type="checkbox"]:checked'));
+                            const allBtn = container.querySelector('.chip-all');
+                            if (checked.length === 0) {
+                                if (allBtn) allBtn.classList.add('selected');
+                                countEl.textContent = allText;
+                            } else {
+                                if (allBtn) allBtn.classList.remove('selected');
+                                countEl.textContent = checked.length === 1
+                                    ? checked[0].value + ' selected'
+                                    : checked.length + ' selected: ' + checked.map(c => c.value).join(', ');
+                            }
+                        }
+
+                        const allBtn = document.createElement('button');
+                        allBtn.type = 'button';
+                        allBtn.className = 'filter-chip chip-all';
+                        allBtn.textContent = allText;
+                        allBtn.addEventListener('click', function() {
+                            container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                                cb.checked = false;
+                                cb.parentElement.classList.remove('selected');
+                            });
+                            updateLabel();
+                        });
+                        container.appendChild(allBtn);
+
+                        items.forEach(item => {
+                            const lbl = document.createElement('label');
+                            lbl.className = 'filter-chip';
+                            lbl.title = item.title || item.short;
+
+                            const cb = document.createElement('input');
+                            cb.type = 'checkbox';
+                            cb.name = inputName;
+                            cb.value = String(item.val);
+                            if (prevSelected.has(String(item.val))) {
+                                cb.checked = true;
+                                lbl.classList.add('selected');
+                            }
+                            cb.addEventListener('change', function() {
+                                lbl.classList.toggle('selected', cb.checked);
+                                updateLabel();
+                            });
+
+                            const txt = document.createElement('span');
+                            txt.textContent = item.short;
+                            lbl.appendChild(cb);
+                            lbl.appendChild(txt);
+                            container.appendChild(lbl);
+                        });
+
+                        updateLabel();
+                    }
+
+                    function updateBroadcastFilters() {
+                        const course = targetCourse.value;
+                        const depts = course === 'DE' ? diplomaDepts : allDepts;
+                        buildChipGroup(branchChips, 'target_branches', 'All Departments', depts, branchCountLabel);
+
+                        const startYear = course === 'DE' ? 2025 : 2020;
+                        const batches = [];
+                        for (let year = startYear; year <= 2027; year++) {
+                            batches.push({ val: year, short: String(year), title: year + ' Batch' });
+                        }
+                        buildChipGroup(batchChips, 'target_batches', 'All Batches', batches, batchCountLabel);
+                    }
+
+                    targetCourse.addEventListener('change', updateBroadcastFilters);
+                    window.addEventListener('DOMContentLoaded', updateBroadcastFilters);
+                })();
+            </script>
+        </div>
+    </div>
+
+    <!-- ── System Metrics ──────────────────────────────────────────────────── -->
+    <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:20px; margin-bottom:30px;">
+      <div class="stat-card" style="background:#337AB7; color:#fff; border-left:none; border-radius:16px; padding:25px;">
+        <div class="stat-icon" style="font-size:26px; margin-bottom:8px;">&#128101;</div>
+        <div class="stat-number" style="color:#fff; font-size:32px; font-weight:800;">{{ users|length }}</div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.9); font-size:14px; font-weight:700;">Registered Students</div>
+      </div>
+      <div class="stat-card" style="background:#337AB7; color:#fff; border-left:none; border-radius:16px; padding:25px;">
+        <div class="stat-icon" style="font-size:26px; margin-bottom:8px;">&#128226;</div>
+        <div class="stat-number" style="color:#fff; font-size:32px; font-weight:800;">{{ lost_items|length + found_items|length }}</div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.9); font-size:14px; font-weight:700;">Active System Reports</div>
+      </div>
+      <div class="stat-card" style="background:#337AB7; color:#fff; border-left:none; border-radius:16px; padding:25px;">
+        <div class="stat-icon" style="font-size:26px; margin-bottom:8px;">&#128172;</div>
+        <div class="stat-number" style="color:#fff; font-size:32px; font-weight:800;">{{ total_messages }}</div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.9); font-size:14px; font-weight:700;">Total Messages Exchanged</div>
+      </div>
+      <div class="stat-card" style="background:{% if valuable_alerts %}#c0392b{% else %}#337AB7{% endif %}; color:#fff; border-left:none; border-radius:16px; padding:25px;">
+        <div class="stat-icon" style="font-size:26px; margin-bottom:8px;">&#128680;</div>
+        <div class="stat-number" style="color:#fff; font-size:32px; font-weight:800;">{{ valuable_alerts|length }}</div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.9); font-size:14px; font-weight:700;">Valuable / AI Alerts</div>
+      </div>
+    </div>
+
+    <!-- ── Valuable & Confidential Alerts ──────────────────────────────────── -->
+    <div class="section-card" style="margin-bottom: 30px; border-left: 5px solid #c0392b;">
+        <div class="section-header" style="background: #c0392b !important;">
+            <h2 class="section-title icon-text">{{ icon('admin_alert', 16) }}<span>Valuable &amp; Confidential Item Alerts ({{ valuable_alerts|length }})</span></h2>
+        </div>
+        {% if valuable_alerts %}
+        <div class="admin-table-wrapper" style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="background:#a93226;">Type</th>
+                        <th style="background:#a93226;">Item</th>
+                        <th style="background:#a93226;">Reported By</th>
+                        <th style="background:#a93226;">Alert Source</th>
+                        <th style="background:#a93226;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in valuable_alerts %}
+                    <tr>
+                        <td>
+                            <span class="badge-status {% if item.item_type == 'lost' %}lost{% else %}found{% endif %}">
+                                {{ item.item_type|upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ item.title }}</strong><br>
+                            <span style="font-size:12px; color:#64748b;">{{ item.category }} &middot; {{ item.location }}</span>
+                            {% if item.ai_risk_reason %}
+                            <div style="font-size:11px; color:#9a3412; margin-top:3px;">{{ item.ai_risk_reason }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.reporter }}<br><span style="font-size:11px; color:#64748b;">{{ item.reporter_roll }}</span></td>
+                        <td>
+                            {% if item.admin_alert_source == 'user' %}
+                                <span class="icon-text" style="background:#fee2e2; color:#991b1b; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700; gap:4px;">{{ icon('admin_alert', 12) }}<span>Reported by User</span></span>
+                            {% else %}
+                                <span class="icon-text" style="background:#fef3c7; color:#92400e; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700; gap:4px;">{{ icon('match', 12) }}<span>AI Auto-Detected</span></span>
+                            {% endif %}
+                        </td>
+                        <td style="white-space:nowrap;">
+                            {% if session.user_id != item.user_id %}
+                            <a href="{{ url_for('chat', item_type=item.item_type, item_id=item.id, receiver_id=item.user_id) }}" class="btn-text" style="margin-right:8px;">Chat</a>
+                            {% endif %}
+                            <a href="{{ url_for('admin_edit_item', item_type=item.item_type, item_id=item.id) }}" class="btn-text" style="margin-right:8px;">Edit</a>
+                            {% if item.item_type == 'found' %}
+                            <button type="button" class="btn-text" style="color:#16a34a; background:none; border:none; cursor:pointer; margin-right:8px;"
+                                    data-handover-url="{{ url_for('mark_resolved', item_type=item.item_type, item_id=item.id) }}"
+                                    data-handover-title="{{ item.title }}"
+                                    data-handover-type="found"
+                                    onclick="openHandoverModal(this)">Resolve</button>
+                            {% else %}
+                            <a href="{{ url_for('mark_resolved', item_type=item.item_type, item_id=item.id) }}" class="btn-text" style="color:#16a34a; padding:3px 8px; border-radius:5px; margin-right:6px;" data-hold-confirm data-hold-method="POST" data-hold-label="Hold to resolve">Resolve</a>
+                            {% endif %}
+                            <a href="{{ url_for('delete_item', item_type=item.item_type, item_id=item.id) }}" class="btn-sm btn-delete-item" data-hold-confirm data-hold-method="POST" data-hold-label="Hold to delete">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-msg" style="padding: 20px;">No active valuable or confidential item alerts right now.</p>
+        {% endif %}
+    </div>
+
+    <div class="two-col-grid">
+        <!-- Students Management -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title icon-text">{{ icon('users', 16) }}<span>Registered Students</span></h2>
+            </div>
+            <div class="admin-table-wrapper" style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Dept</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td><strong>{{ user.roll_number }}</strong></td>
+                            <td>{{ user.name }}</td>
+                            <td><span class="badge-category">{{ user.department }}</span></td>
+                            <td>
+                                <a href="{{ url_for('admin_edit_user', uid=user.id) }}" class="btn-text">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- System Stats -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title icon-text">{{ icon('chart', 16) }}<span>Portal Activity</span></h2>
+            </div>
+            <div class="stats-grid" style="grid-template-columns: 1fr 1fr; gap: 15px; padding: 0;">
+                <div class="stat-card" style="padding: 20px; background: #f8fafc;">
+                    <div class="stat-number" style="font-size: 24px;">{{ lost_items|length }}</div>
+                    <div class="stat-label">Lost Reports</div>
+                </div>
+                <div class="stat-card" style="padding: 20px; background: #f8fafc;">
+                    <div class="stat-number" style="font-size: 24px;">{{ found_items|length }}</div>
+                    <div class="stat-label">Found Reports</div>
+                </div>
+            </div>
+            
+            <h3 style="margin-top:25px; font-size: 14px; font-weight: 700; color: #64748b; text-transform: uppercase;">Recent Reports</h3>
+            <div style="margin-top: 10px;">
+                {% for item in lost_items[:3] %}
+                <div style="padding: 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 13px; font-weight: 600;">{{ item.title }}</span>
+                    <span style="font-size: 11px; color: #ef4444; font-weight: 700;">LOST</span>
+                </div>
+                {% endfor %}
+                {% for item in found_items[:3] %}
+                <div style="padding: 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 13px; font-weight: 600;">{{ item.title }}</span>
+                    <span style="font-size: 11px; color: #10b981; font-weight: 700;">FOUND</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    </div> <!-- /admin-tab-overview -->
+
+    <!-- ── Resolved / Archived Tab Panel ───────────────────────────────── -->
+    <div id="admin-tab-resolved" class="admin-tab-panel" hidden>
+        <!-- Monthly Recovery Stats -->
+        <div class="section-card" style="margin-bottom: 24px;">
+            <div class="section-header">
+                <h2 class="section-title">Monthly Recovery Statistics</h2>
+                <a href="{{ url_for('admin_export_resolved_csv') }}" class="btn btn-secondary" style="font-size:12.5px; padding:6px 14px; font-weight:700;">
+                    Export CSV
+                </a>
+            </div>
+            {% if monthly_stats %}
+            <div class="admin-table-wrapper" style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Lost Recovered</th>
+                            <th>Found Returned</th>
+                            <th>Total Recovered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in monthly_stats %}
+                        <tr>
+                            <td><strong>{{ m.month }}</strong></td>
+                            <td>{{ m.lost_resolved }}</td>
+                            <td>{{ m.found_returned }}</td>
+                            <td><span class="badge-status resolved">{{ m.total }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-msg" style="padding:20px;">No monthly recovery records yet. Resolved items will appear here automatically.</p>
+            {% endif %}
+        </div>
+
+        <!-- Resolved / Archived Items Table -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2 class="section-title">Resolved / Archived Items ({{ resolved_items|length }})</h2>
+                <a href="{{ url_for('admin_export_resolved_csv') }}" class="btn btn-secondary" style="font-size:12.5px; padding:6px 14px; font-weight:700;">
+                    Download Full CSV
+                </a>
+            </div>
+            {% if resolved_items %}
+            <div class="admin-table-wrapper" style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Item</th>
+                            <th>Reporter</th>
+                            <th>Handover Accountability</th>
+                            <th>Resolved</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in resolved_items %}
+                        <tr>
+                            <td>
+                                <span class="badge-status {% if item.item_type == 'lost' %}lost{% else %}found{% endif %}">
+                                    {{ item.item_type|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong>{{ item.title }}</strong><br>
+                                <span style="font-size:12px; color:#64748b;">{{ item.category }} &middot; {{ item.location }}</span>
+                            </td>
+                            <td>
+                                {{ item.reporter }}<br>
+                                <span style="font-size:11px; color:#64748b;">{{ item.reporter_roll }}</span>
+                            </td>
+                            <td>
+                                {% if item.handover_roll %}
+                                    <strong>{{ item.handover_roll }}</strong>
+                                    {% if item.handover_note %}<div style="font-size:11.5px; color:#64748b; margin-top:2px;">{{ item.handover_note }}</div>{% endif %}
+                                {% else %}
+                                    <span style="font-size:12px; color:#94a3b8;">Not recorded</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size:12px;">
+                                {{ (item.resolved_at or item.created_at or '')[:16] }}
+                                {% if item.resolved_by %}<div style="font-size:11px; color:#64748b;">by {{ item.resolved_by }}</div>{% endif %}
+                            </td>
+                            <td style="white-space:nowrap;">
+                                <a href="{{ url_for('delete_item', item_type=item.item_type, item_id=item.id) }}" class="btn-sm btn-delete-item" data-hold-confirm data-hold-method="POST" data-hold-label="Hold to delete">Delete</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-msg" style="padding:24px;">No resolved or archived items yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+function switchAdminTab(tab, btn) {
+    document.querySelectorAll('.admin-tab-panel').forEach(function(p) { p.hidden = true; });
+    document.querySelectorAll('.admin-tab-btn').forEach(function(b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+    });
+    var panel = document.getElementById('admin-tab-' + tab);
+    if (panel) panel.hidden = false;
+    if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+    }
+}
+</script>
+
+<style>
+.admin-banner { border-radius: 16px; padding: 40px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2); }
+.broadcast-card { background: #fff; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+/* Panel headings */
+.data-table th { text-align: left; padding: 12px; background: #337AB7; color: #FFFFFF; font-size: 14px; font-weight: 700; border-bottom: 2px solid #2a6499; }
+.section-card .section-header, .section-header { background: #337AB7 !important; }
+.section-title { color: #FFFFFF !important; font-size: 14px !important; font-weight: 700 !important; }
+.data-table td { padding: 12px; border-bottom: 1px solid #f8fafc; font-size: 14px; color: #333333; }
+/* Bold body text */
+strong, b { color: #333333; font-size: 14px; }
+.btn-text { color: #337AB7; text-decoration: none; font-weight: 700; font-size: 13px; }
+.btn-text:hover { text-decoration: underline; }
+.search-input:focus { border-color: #337AB7 !important; outline: none; box-shadow: 0 0 0 4px rgba(51, 122, 183, 0.1); }
+/* Broadcast card header */
+.broadcast-card .card-header { background: #337AB7; border-radius: 16px 16px 0 0; }
+.broadcast-card .card-header h2 { color: #FFFFFF; }
+.broadcast-card .card-header span { display: none; }
+/* Stat numbers */
+.stat-number { color: #333333; font-size: 14px; font-weight: 700; }
+</style>
+{% endblock %}

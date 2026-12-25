@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>V.V.P. – Lost &amp; Found Portal | Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+      background-color: #b8c6d4;
+      background-image: url("{{ url_for('static', filename='images/campus_bg.jpg') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(226, 234, 243, 0.20) 0%, rgba(45, 58, 72, 0.18) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Frosted Glass Card ──────────────────────── */
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 410px;
+      padding: 36px 38px 34px;
+      border-radius: 20px;
+      background: linear-gradient(
+        165deg,
+        rgba(162, 173, 186, 0.56) 0%,
+        rgba(128, 138, 149, 0.46) 52%,
+        rgba(92, 102, 108, 0.54) 100%
+      );
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      text-align: center;
+    }
+
+    /* ── Logo + Sanskrit Motto ───────────────────── */
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .login-logo {
+      max-width: 245px;
+      width: 100%;
+      height: auto;
+      max-height: 78px;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 8px;
+    }
+
+    .sanskrit-motto {
+      font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .portal-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ── Form ────────────────────────────────────── */
+    .login-form {
+      text-align: left;
+    }
+    .form-group {
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: #003366;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .form-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 44px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      color: #1e293b;
+      outline: none;
+      transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .form-control:focus {
+      background: #ffffff;
+      border-color: #003366;
+      box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.22);
+    }
+    .form-control::placeholder {
+      color: #7b8794;
+      font-weight: 400;
+    }
+    .pwd-eye {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+    .pwd-eye:hover { color: #003366; }
+
+    /* ── Remember me ─────────────────────────────── */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 4px 0 18px 2px;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #003366;
+      cursor: pointer;
+    }
+    .remember-row label {
+      font-size: 13.5px;
+      color: #ffffff;
+      font-weight: 500;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ── Login Button ────────────────────────────── */
+    .btn-login {
+      width: 100%;
+      height: 44px;
+      background: #003366;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 34, 71, 0.35);
+      transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+    }
+    .btn-login:hover {
+      background: #002347;
+      box-shadow: 0 10px 24px rgba(0, 26, 56, 0.45);
+    }
+    .btn-login:active {
+      transform: translateY(1px);
+    }
+
+    /* ── Footer Links ────────────────────────────── */
+    .login-footer-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+    .login-footer-links a {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #ffffff;
+      text-decoration: none;
+      white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+      transition: opacity 0.15s;
+    }
+    .login-footer-links a:hover {
+      text-decoration: underline;
+      opacity: 0.92;
+    }
+    .btn-login.is-loading {
+      position: relative;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .btn-login.is-loading::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: 0;
+      height: 3px; width: 45%;
+      background: rgba(255,255,255,0.85);
+      border-radius: 0 0 8px 8px;
+      animation: btnProgress 1s ease-in-out infinite;
+    }
+    @keyframes btnProgress {
+      0% { left: -45%; }
+      100% { left: 100%; }
+    }
+
+    /* ── Alerts ──────────────────────────────────── */
+    .error-box {
+      background: rgba(253, 236, 234, 0.96);
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 9px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .flash-box {
+      background: rgba(232, 245, 233, 0.96);
+      border-left: 4px solid #16a34a;
+      color: #166534;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 9px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    @media (max-width: 460px) {
+      .login-card { padding: 28px 22px 26px; }
+      .sanskrit-motto { font-size: 14.5px; }
+    }
+
+    /* ── Not Registered Popup Modal ──────────────── */
+    .reg-popup-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 1000;
+    }
+    .reg-popup-card {
+      width: 100%; max-width: 390px;
+      background: #ffffff; border-radius: 16px;
+      padding: 28px 26px 24px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: popupIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popupIn {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .reg-popup-icon {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #fee2e2; color: #dc2626;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .reg-popup-card h3 { font-size: 18px; color: #0f172a; margin-bottom: 8px; }
+    .reg-popup-card p { font-size: 13.5px; color: #475569; line-height: 1.5; margin-bottom: 20px; }
+    .reg-popup-actions { display: flex; gap: 10px; justify-content: center; }
+    .popup-btn-secondary {
+      flex: 1; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      font-family: 'Poppins', sans-serif; font-size: 13.5px; font-weight: 600;
+      cursor: pointer;
+    }
+    .popup-btn-secondary:hover { background: #e2e8f0; }
+    .popup-btn-primary {
+      flex: 1; padding: 10px 14px; border-radius: 8px;
+      background: #003366; color: #ffffff; text-decoration: none;
+      font-family: 'Poppins', sans-serif; font-size: 13.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .popup-btn-primary:hover { background: #002347; }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+
+  <div class="logo-wrap">
+    <img src="{{ url_for('static', filename='images/vvp_logo_new.jpg') }}"
+         alt="VVP Engineering College Logo" class="login-logo">
+  </div>
+
+  <p class="sanskrit-motto">"राष्ट्राय स्वाहा, इदं न ममः"</p>
+
+  <div class="portal-subtitle">Lost &amp; Found Portal</div>
+  <div class="auth-label">Authorization</div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="flash-box">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form class="login-form" method="POST" action="{{ url_for('login') }}" onsubmit="this.querySelector('.btn-login').classList.add('is-loading'); this.querySelector('.btn-login').textContent='Signing in…';">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <div class="form-group">
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
+        </svg>
+      </span>
+      <input type="text" name="roll_number" class="form-control"
+             placeholder="Username (Roll Number)"
+             value="{{ request.form.get('roll_number', '') }}"
+             autocomplete="username" required>
+    </div>
+
+    <div class="form-group">
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 11c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+        </svg>
+      </span>
+      <input type="password" id="login-password" name="password" class="form-control"
+             placeholder="Password"
+             autocomplete="current-password" required>
+      <button type="button" class="pwd-eye" onclick="toggleLoginPwd()" aria-label="Show password">
+        <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="remember-row">
+      <input type="checkbox" id="remember" name="remember">
+      <label for="remember">Remember me</label>
+    </div>
+
+    <button type="submit" class="btn-login">Login</button>
+  </form>
+
+  <div class="login-footer-links">
+    <a href="{{ url_for('register') }}">New Student? Register</a>
+    <a href="{{ url_for('forgot_password') }}">Forgot password?</a>
+  </div>
+
+</div>
+
+{% if not_registered %}
+<div class="reg-popup-backdrop" id="notRegPopup" role="dialog" aria-modal="true" aria-labelledby="notRegTitle">
+  <div class="reg-popup-card">
+    <div class="reg-popup-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h3 id="notRegTitle">Roll Number Not Registered</h3>
+    <p>
+      The entered roll number <strong>{{ entered_roll }}</strong> is not registered in our database.
+      Please register a new student account to log in.
+    </p>
+    <div class="reg-popup-actions">
+      <button type="button" class="popup-btn-secondary" onclick="document.getElementById('notRegPopup').remove()">Try Again</button>
+      <a href="{{ url_for('register') }}" class="popup-btn-primary">Register Now</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+function toggleLoginPwd() {
+  var inp = document.getElementById('login-password');
+  var icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    inp.type = 'password';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+</script>
+</body>
+</html>
