@@ -41,8 +41,6 @@ Flask-SocketIO==5.6.1
 Flask-SQLAlchemy==3.0.5
 Flask-WTF==1.2.1
 flatbuffers==25.12.19
-# Editable install with no version control (friday-tony-stark-demo==0.1.0)
--e c:\users\harsh\downloads\friday-tony-stark-demo-main\friday-tony-stark-demo-main
 frozenlist==1.8.0
 fuzzywuzzy==0.18.0
 google-api-core==2.31.0
